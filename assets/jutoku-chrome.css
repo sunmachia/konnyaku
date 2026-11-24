@@ -1,0 +1,481 @@
+@import url("https://fonts.googleapis.com/css2?family=Istok+Web:wght@400;700&family=Roboto:wght@400;500;700&display=swap");
+
+/*
+  樹徳高等学校サイトのヘッダー・フッター（2026年9月時点の公開デザイン）を
+  商品ページ用に再構成したものです。クラス名はすべて jutoku- で始め、
+  商品ページ本体のスタイルと混ざらないようにしています。
+*/
+
+.jutoku-page {
+  --jutoku-navy: #052135;
+  --jutoku-navy-deep: #041b2b;
+  --jutoku-purple: #730466;
+  --jutoku-purple-deep: #601986;
+  --jutoku-green: #0b7a4b;
+  --jutoku-sidebar-width: 230px;
+  --jutoku-topbar-height: 64px;
+}
+
+@media (min-width: 1200px) {
+  .jutoku-page { --jutoku-topbar-height: 40px; }
+}
+
+.jutoku-page .skip-link { left: 10px; }
+
+.jutoku-sidebar { display: none; }
+
+.jutoku-main {
+  min-width: 0;
+  margin-left: 0;
+}
+
+.jutoku-product-page { min-width: 0; }
+
+.jutoku-mobile-header {
+  position: relative;
+  z-index: 90;
+  background: var(--jutoku-navy);
+  color: #fff;
+  font-family: "Roboto", "Noto Sans JP", sans-serif;
+}
+
+.jutoku-mobile-bar {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px;
+}
+
+.jutoku-mobile-logo { display: block; flex: 0 1 auto; }
+.jutoku-mobile-logo img {
+  width: min(200px, 58vw);
+  height: auto;
+}
+
+.jutoku-menu-toggle {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-content: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.jutoku-menu-toggle span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: currentColor;
+  transition: transform .2s ease, opacity .2s ease;
+}
+
+.jutoku-menu-toggle[aria-expanded="true"] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.jutoku-menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.jutoku-menu-toggle[aria-expanded="true"] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.jutoku-mobile-menu {
+  position: absolute;
+  z-index: 89;
+  top: 100%;
+  right: 0;
+  left: 0;
+  max-height: calc(100svh - var(--jutoku-topbar-height));
+  overflow-y: auto;
+  border-top: 1px solid #e0e0e0;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .2);
+  color: var(--jutoku-purple-deep);
+  font-family: "Roboto", "Noto Sans JP", sans-serif;
+}
+
+.jutoku-mobile-nav ul,
+.jutoku-mobile-sub ul,
+.jutoku-mobile-schools ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jutoku-mobile-nav a {
+  position: relative;
+  display: block;
+  padding: 13px 34px 13px 18px;
+  border-bottom: 1px solid #e0e0e0;
+  color: var(--jutoku-purple-deep);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.jutoku-mobile-nav a::after {
+  position: absolute;
+  top: 50%;
+  right: 17px;
+  width: 8px;
+  height: 8px;
+  background: url("jutoku/icon_arrow_right_wh.svg") center / 8px no-repeat;
+  filter: brightness(0) saturate(100%) invert(17%) sepia(72%) saturate(2600%) hue-rotate(279deg) brightness(74%) contrast(101%);
+  content: "";
+  transform: translateY(-50%);
+}
+
+.jutoku-mobile-sub {
+  padding: 10px 16px 14px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.jutoku-mobile-sub li + li { margin-top: 6px; }
+
+.jutoku-mobile-sub a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 2px;
+  color: var(--jutoku-purple-deep);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.jutoku-mobile-sub img,
+.jutoku-mobile-sub svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: currentColor;
+}
+
+.jutoku-mobile-schools {
+  padding: 14px 16px 18px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.jutoku-mobile-schools ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.jutoku-mobile-schools a {
+  display: block;
+  padding: 5px 12px;
+  border: 1px solid var(--jutoku-purple-deep);
+  color: var(--jutoku-purple-deep);
+  font-size: 12px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.jutoku-menu-open { overflow: hidden; }
+
+.jutoku-topnav { display: none; }
+
+@media (min-width: 1200px) {
+  .jutoku-page .skip-link { left: calc(var(--jutoku-sidebar-width) + 12px); }
+
+  .jutoku-sidebar {
+    position: fixed;
+    z-index: 100;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--jutoku-sidebar-width);
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-left: 10px;
+    background: var(--jutoku-navy);
+    color: #fff;
+    font-family: "Roboto", "Noto Sans JP", sans-serif;
+    scrollbar-width: thin;
+  }
+
+  .jutoku-sidebar::before {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 10px;
+    background: var(--jutoku-navy-deep);
+    content: "";
+  }
+
+  .jutoku-sidebar-logo {
+    position: relative;
+    z-index: 1;
+    margin: 30px 0 26px;
+    padding: 0 12px;
+    text-align: center;
+  }
+
+  .jutoku-sidebar-logo img {
+    width: 152px;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .jutoku-sidebar-nav { position: relative; z-index: 1; }
+  .jutoku-sidebar-nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .jutoku-sidebar-nav a {
+    position: relative;
+    display: block;
+    padding: 15px 24px 15px 14px;
+    border-top: 1px solid rgba(224, 224, 224, .34);
+    background: var(--jutoku-navy);
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color .18s ease;
+  }
+
+  .jutoku-sidebar-nav li:last-child a {
+    border-bottom: 1px solid rgba(224, 224, 224, .34);
+  }
+
+  .jutoku-sidebar-nav a::after {
+    position: absolute;
+    top: 50%;
+    right: 6%;
+    width: 8px;
+    height: 8px;
+    background: url("jutoku/icon_arrow_right_wh.svg") center / 8px no-repeat;
+    content: "";
+    transform: translate(-50%, -50%);
+  }
+
+  .jutoku-sidebar-nav a:hover,
+  .jutoku-sidebar-nav a:focus-visible {
+    background: var(--jutoku-purple);
+  }
+
+  .jutoku-sidebar-cta {
+    position: relative;
+    z-index: 1;
+    padding: 12px 10px 0;
+  }
+  .jutoku-sidebar-cta a { display: block; }
+  .jutoku-sidebar-cta img {
+    width: 100%;
+    height: auto;
+  }
+
+  .jutoku-sidebar-sub {
+    position: relative;
+    z-index: 1;
+    padding: 12px 10px 22px;
+  }
+  .jutoku-sidebar-sub ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .jutoku-sidebar-sub li + li { margin-top: 7px; }
+
+  .jutoku-sidebar-sub a {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 10px;
+    border: 1px solid rgba(255, 255, 255, .85);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 94%, rgba(255, 255, 255, .18) 95%, rgba(255, 255, 255, .18) 100%);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: background-color .18s ease;
+  }
+  .jutoku-sidebar-sub a:hover,
+  .jutoku-sidebar-sub a:focus-visible {
+    background-color: var(--jutoku-purple);
+  }
+
+  .jutoku-sidebar-sub img,
+  .jutoku-sidebar-sub svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    fill: currentColor;
+  }
+
+  .jutoku-main { margin-left: var(--jutoku-sidebar-width); }
+  .jutoku-mobile-header { display: none; }
+
+  .jutoku-topnav {
+    display: block;
+    background: var(--jutoku-navy);
+  }
+  .jutoku-topnav ul {
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--jutoku-navy);
+  }
+  .jutoku-topnav li {
+    flex: 0 1 169px;
+    min-width: 0;
+  }
+  .jutoku-topnav a {
+    display: block;
+    height: 40px;
+  }
+  .jutoku-topnav img {
+    width: 100%;
+    height: 40px;
+    object-fit: cover;
+  }
+}
+
+/* Footer */
+.jutoku-footer {
+  background: #5b1670;
+  color: #fff;
+  font-family: "Istok Web", "Noto Sans JP", "Yu Gothic", sans-serif;
+}
+
+.jutoku-footer-nav {
+  padding: 34px 40px 18px;
+  background: #5b1670 url("jutoku/bg_footer.jpg") center top / cover no-repeat;
+}
+
+.jutoku-footer-nav > ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jutoku-footer-nav > ul > li {
+  width: 20%;
+  margin: 0 0 24px;
+  padding-right: 18px;
+}
+
+.jutoku-footer-heading {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.jutoku-footer-heading a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.jutoku-footer-heading--empty {
+  visibility: hidden;
+}
+
+.jutoku-footer-nav ul ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jutoku-footer-nav ul ul li { margin-bottom: 5px; }
+
+.jutoku-footer-nav ul ul a {
+  color: #fff;
+  font-size: 13.5px;
+  line-height: 1.65;
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .24);
+}
+
+.jutoku-footer-nav a:hover,
+.jutoku-footer-nav a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.jutoku-footer-other ul ul a { font-size: 14px; }
+
+.jutoku-pdf {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-left: 5px;
+  vertical-align: -2px;
+}
+
+.jutoku-footer-bottom {
+  padding: 15px 20px 22px;
+  background: #000;
+  text-align: center;
+}
+
+.jutoku-footer-bottom img {
+  width: 150px;
+  height: auto;
+  margin: 0 auto 7px;
+}
+
+.jutoku-footer-bottom p {
+  margin: 0;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 1199px) {
+  .jutoku-footer-nav > ul > li { width: 25%; }
+}
+
+@media (max-width: 767px) {
+  .jutoku-footer-nav {
+    padding: 24px 20px 8px;
+    background-image: url("jutoku/footer_bg_sp.jpg");
+  }
+  .jutoku-footer-nav > ul > li {
+    width: 50%;
+    margin-bottom: 18px;
+    padding-right: 14px;
+  }
+  .jutoku-footer-heading { margin-bottom: 7px; font-size: 15px; }
+  .jutoku-footer-nav ul ul a { font-size: 13px; }
+  .jutoku-footer-other ul ul a { font-size: 13px; }
+  .jutoku-footer-bottom { padding-bottom: 20px; }
+  .jutoku-footer-bottom img { width: 128px; }
+  .jutoku-footer-bottom p { font-size: 11px; }
+}
+
+/* 商品ページの1画面スクロールに合わせた高さ調整 */
+@media (min-width: 1024px) and (min-height: 900px) {
+  .jutoku-page .hero {
+    min-height: calc(100svh - 108px - var(--jutoku-topbar-height));
+  }
+  .jutoku-footer { scroll-snap-align: end; }
+}
+
+@media print {
+  .jutoku-sidebar,
+  .jutoku-mobile-header,
+  .jutoku-topnav { display: none !important; }
+  .jutoku-main { margin-left: 0 !important; }
+  .jutoku-footer-nav { background: #5b1670 !important; }
+}
