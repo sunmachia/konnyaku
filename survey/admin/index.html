@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="こんにゃくクレープのアンケート結果を確認する管理者向けページです。">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#eaf7fb">
+  <meta name="color-scheme" content="light">
+  <meta name="format-detection" content="telephone=no">
+  <title>回答レポート｜アンケート管理</title>
+  <link rel="icon" href="../../assets/project-emblem.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/project-emblem.png">
+  <link rel="stylesheet" href="../../assets/brand.css">
+  <link rel="stylesheet" href="../../assets/survey.css">
+  <link rel="stylesheet" href="../../assets/survey-admin.css">
+</head>
+<body class="survey-page admin-page" id="top">
+  <a class="skip-link" href="#main">管理画面へスキップ</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4L20 15"/><path d="M20 20v-5h-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 20h16"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 16h10v4H7z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M20 4H4v13h5l3 4 3-4h5V4Z"/><path d="M8 9h8M8 13h5"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h11"/></symbol>
+  </svg>
+
+  <div class="top-strip">
+    <div class="wrap top-strip-inner">
+      <span>GUNMA KONNYAKU PROJECT</span>
+      <span class="top-strip-note">SURVEY ADMIN · 管理者専用</span>
+    </div>
+  </div>
+
+  <header class="site-header survey-header admin-header">
+    <div class="wrap header-row">
+      <a class="brand" href="../../" aria-label="群馬こんにゃくプロジェクトのトップへ">
+        <img class="brand-stamp" src="../../assets/project-emblem.png" alt="" aria-hidden="true">
+        <span class="brand-copy"><span class="brand-name">アンケート管理</span><span class="brand-sub">群馬こんにゃくプロジェクト</span></span>
+      </a>
+      <nav class="nav-links survey-nav" aria-label="管理画面ナビゲーション">
+        <a href="../">アンケート画面へ <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+        <button class="button button--outline button--small admin-logout" type="button" id="logout-button" hidden>ログアウト <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="login-shell" id="login-view" aria-labelledby="login-title">
+      <div class="admin-wrap">
+        <div class="login-card">
+          <div class="login-visual">
+            <p class="login-kicker">SURVEY REPORT</p>
+            <h1>回答の傾向を、<br>ひと目で。</h1>
+            <p>回答数、味の評価、また食べたいかの割合、自由記述をまとめて確認できます。集計結果は管理者だけが見られます。</p>
+            <div class="login-chart" aria-hidden="true">
+              <span style="--h: 35%"></span><span style="--h: 58%"></span><span style="--h: 46%"></span><span style="--h: 74%"></span><span style="--h: 61%"></span><span style="--h: 88%"></span><span style="--h: 70%"></span>
+            </div>
+            <p class="login-visual-note">全6問 · 約2分のアンケート</p>
+          </div>
+
+          <div class="login-form-wrap">
+            <p class="kicker">ADMIN LOGIN</p>
+            <h2 id="login-title">管理画面にログイン</h2>
+            <p class="login-help">関係者に共有されたパスワードを入力してください。</p>
+
+            <form id="login-form" novalidate>
+              <label class="admin-label" for="admin-password">パスワード</label>
+              <div class="password-field">
+                <input id="admin-password" name="password" type="password" autocomplete="current-password" spellcheck="false" required>
+                <button class="password-toggle" type="button" id="toggle-password" aria-label="パスワードを表示" aria-pressed="false">表示</button>
+              </div>
+              <button class="button button--berry login-submit" type="submit" id="login-button">ログイン <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+              <p class="login-error" id="login-error" role="alert"></p>
+            </form>
+
+            <div class="setup-note" id="setup-note" hidden>
+              <strong>はじめての設定</strong>
+              <p><code>gas/Code.gs</code> をデプロイし、<code>survey/config.js</code> の <code>gasEndpoint</code> にウェブアプリのURLを設定してください。</p>
+            </div>
+
+            <button class="demo-button" type="button" id="demo-button" hidden>サンプルデータで画面を確認 <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></button>
+            <p class="login-foot">パスワードが分からない場合は、アンケートの管理者に確認してください。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-main" id="dashboard-view" aria-labelledby="report-title" hidden>
+      <div class="admin-wrap">
+        <div class="demo-banner" id="demo-banner" hidden>
+          <span><strong>サンプルデータを表示しています。</strong>実際の回答は含まれていません。</span>
+          <button type="button" id="demo-exit">サンプルを終了</button>
+        </div>
+
+        <div class="admin-toolbar">
+          <div>
+            <p class="kicker">SURVEY REPORT</p>
+            <h1 id="report-title">回答レポート</h1>
+            <p class="admin-sub" id="report-summary">回答を読み込んでいます…</p>
+          </div>
+          <div class="toolbar-actions">
+            <button class="toolbar-button" type="button" id="refresh-button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>更新</button>
+            <button class="toolbar-button" type="button" id="csv-button"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>CSV</button>
+            <button class="toolbar-button" type="button" id="print-button"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg>印刷</button>
+          </div>
+        </div>
+
+        <div class="report-controls">
+          <div class="segmented" role="group" aria-label="集計期間">
+            <button type="button" data-range="all" class="is-active" aria-pressed="true">すべて</button>
+            <button type="button" data-range="today" aria-pressed="false">今日</button>
+            <button type="button" data-range="7" aria-pressed="false">7日</button>
+            <button type="button" data-range="30" aria-pressed="false">30日</button>
+          </div>
+          <div class="refresh-controls">
+            <label class="auto-refresh"><input type="checkbox" id="auto-refresh" checked> 30秒ごとに自動更新</label>
+            <span class="last-updated" id="last-updated" aria-live="polite">最終更新 —</span>
+          </div>
+        </div>
+
+        <p class="report-error" id="report-error" role="alert" hidden></p>
+
+        <div id="report-body">
+          <div class="summary-grid" id="summary-grid"></div>
+          <div class="report-grid" id="report-grid"></div>
+        </div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <span class="empty-mark" aria-hidden="true">0</span>
+          <h2>まだ回答がありません。</h2>
+          <p>アンケート画面を開いてテスト回答を送信すると、ここに集計結果が表示されます。</p>
+          <a class="button button--berry" href="../">アンケート画面を開く <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer survey-footer admin-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="../../"><img class="brand-stamp" src="../../assets/project-emblem.png" alt="" aria-hidden="true"><span class="brand-copy"><span class="brand-name">群馬こんにゃくプロジェクト</span><span class="brand-sub">樹徳高等学校 2SS1班</span></span></a>
+        <nav class="footer-nav" aria-label="フッターナビゲーション"><a href="../../">プロジェクト</a><a href="../../product/">クレープ紹介</a><a href="../">アンケート</a><a href="#top">ページ上部へ ↑</a></nav>
+      </div>
+      <p class="survey-footer-note">この画面はアンケートの管理者専用です。集計結果や自由記述を、許可なく外部へ共有しないでください。</p>
+      <div class="footer-note"><span>© 2026 樹徳高等学校 2SS1班</span><span>アンケート管理</span></div>
+    </div>
+  </footer>
+
+  <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="../config.js"></script>
+  <script src="../questions.js"></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>
