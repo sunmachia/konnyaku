@@ -3,393 +3,213 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="こんにゃく粉入りクレープをお召し上がりいただいた方へのアンケートです。">
-  <meta name="theme-color" content="#fff8e8">
+  <meta name="description" content="こんにゃく粉入りいちごクレープをお召し上がりいただいた方へのアンケートです。全6問、約2分で回答できます。">
+  <meta name="theme-color" content="#eaf7fb">
   <meta name="color-scheme" content="light">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="群馬こんにゃくプロジェクト">
+  <meta property="og:title" content="クレープの感想を聞かせてください｜群馬こんにゃくプロジェクト">
+  <meta property="og:description" content="こんにゃく粉入りいちごクレープの感想をお聞かせください。全6問、約2分、名前の入力はありません。">
   <title>クレープの感想を聞かせてください｜群馬こんにゃくプロジェクト</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" href="../assets/project-emblem.png" type="image/png">
   <link rel="apple-touch-icon" href="../assets/project-emblem.png">
   <link rel="stylesheet" href="../assets/brand.css">
-  <style>
-    .survey-main { width: min(760px, calc(100% - 32px)); margin-inline: auto; padding-block: 35px 70px; }
-    .survey-hero {
-      position: relative;
-      overflow: hidden;
-      padding: 27px 25px 24px;
-      border: 2px solid var(--ink);
-      border-radius: 20px;
-      background: var(--sun);
-      box-shadow: var(--shadow);
-    }
-    .survey-hero::after {
-      position: absolute;
-      right: -40px;
-      bottom: -96px;
-      width: 220px;
-      height: 220px;
-      border: 2px dashed rgba(36,40,32,.2);
-      border-radius: 50%;
-      content: "";
-    }
-    .survey-hero-content { position: relative; z-index: 1; }
-    .survey-eyebrow { margin: 0 0 9px; color: var(--tomato-dark); font-size: 11px; font-weight: 900; letter-spacing: .07em; }
-    .survey-title { max-width: 580px; margin: 0; font-size: clamp(29px, 7vw, 43px); font-weight: 900; letter-spacing: -.05em; line-height: 1.35; }
-    .survey-intro { max-width: 565px; margin: 11px 0 0; font-size: 12px; font-weight: 700; line-height: 1.85; }
-    .survey-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 15px; }
-    .survey-meta span { padding: 6px 10px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--white); font-size: 10px; font-weight: 900; }
-    .survey-progress {
-      position: sticky;
-      z-index: 10;
-      top: 78px;
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      margin: 16px 0;
-      padding: 13px 15px;
-      border: 2px solid var(--ink);
-      border-radius: 15px;
-      background: var(--white);
-      box-shadow: 0 3px 0 rgba(36,40,32,.1);
-    }
-    .progress-icon {
-      width: 36px;
-      height: 36px;
-      display: grid;
-      flex: none;
-      place-items: center;
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      background: var(--leaf-pale);
-      color: var(--leaf-dark);
-      font-size: 17px;
-      font-weight: 900;
-    }
-    .progress-content { flex: 1; min-width: 0; }
-    .progress-label { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; font-size: 10px; font-weight: 900; }
-    .progress-count { flex: none; color: var(--tomato-dark); font-variant-numeric: tabular-nums; }
-    .progress-track { height: 7px; overflow: hidden; border: 1px solid var(--ink); border-radius: 99px; background: #f1eee5; }
-    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--leaf); transition: width 180ms ease; }
-    .question-card {
-      margin: 0 0 12px;
-      padding: 19px;
-      border: 2px solid var(--ink);
-      border-radius: 17px;
-      background: var(--white);
-      box-shadow: 0 3px 0 rgba(36,40,32,.08);
-    }
-    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-    legend { width: 100%; padding: 0; }
-    .question-heading { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 13px; }
-    .question-number {
-      width: 29px;
-      height: 29px;
-      display: grid;
-      flex: none;
-      place-items: center;
-      border: 2px solid var(--ink);
-      border-radius: 10px;
-      background: var(--sun);
-      font-size: 10px;
-      font-weight: 900;
-    }
-    .question-title { padding-top: 3px; font-size: 13px; font-weight: 900; line-height: 1.65; }
-    .required-tag { display: inline-block; margin-left: 7px; color: var(--tomato-dark); font-size: 9px; font-weight: 900; }
-    .optional-tag { display: inline-block; margin-left: 7px; color: var(--leaf-dark); font-size: 9px; font-weight: 900; }
-    .answer-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-    .answer-option { position: relative; min-width: 0; }
-    .answer-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-    .answer-option label {
-      min-height: 45px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 9px;
-      border: 1.5px solid #d8d1c2;
-      border-radius: 11px;
-      background: #fffefa;
-      cursor: pointer;
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1.45;
-      transition: background 130ms ease, border-color 130ms ease, transform 130ms ease;
-    }
-    .answer-option label:hover { border-color: var(--leaf); background: var(--leaf-pale); }
-    .answer-option label:active { transform: scale(.98); }
-    .answer-option input:checked + label { border: 2px solid var(--leaf-dark); background: var(--leaf-pale); color: var(--leaf-dark); font-weight: 900; }
-    .answer-option input:focus-visible + label { outline: 3px solid #285e9a; outline-offset: 2px; }
-    .choice-dot { width: 15px; height: 15px; display: grid; flex: none; place-items: center; border: 1.5px solid #aaa99e; border-radius: 50%; background: white; }
-    .answer-option input:checked + label .choice-dot { border: 4px solid var(--leaf-dark); }
-    .comment-help { margin: -2px 0 10px 39px; color: var(--muted); font-size: 10px; line-height: 1.7; }
-    .comment-field { width: 100%; min-height: 105px; padding: 12px; resize: vertical; border: 1.5px solid #d8d1c2; border-radius: 11px; background: #fffefa; color: var(--ink); font-size: 12px; line-height: 1.7; }
-    .comment-field::placeholder { color: #898c82; }
-    .comment-bottom { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; color: var(--muted); font-size: 9px; }
-    .privacy-note { display: flex; gap: 9px; margin: 15px 3px; color: var(--muted); font-size: 10px; line-height: 1.75; }
-    .privacy-symbol { color: var(--leaf); font-weight: 900; }
-    .preview-note { margin: 15px 0 10px; padding: 10px 12px; border: 1.5px solid #d9b866; border-radius: 11px; background: #fff4d5; color: #634d19; font-size: 10px; font-weight: 700; line-height: 1.7; }
-    .submit-button { width: 100%; min-height: 55px; font-size: 14px; }
-    .submit-button:disabled { cursor: wait; opacity: .7; }
-    .send-status { min-height: 22px; margin: 12px 4px 0; color: var(--tomato-dark); font-size: 11px; font-weight: 800; line-height: 1.7; text-align: center; }
-    .success-panel { padding: 34px 20px; border: 2px solid var(--ink); border-radius: 18px; background: var(--leaf-pale); text-align: center; }
-    .success-mark { width: 55px; height: 55px; display: grid; place-items: center; margin: 0 auto 15px; border: 2px solid var(--ink); border-radius: 50%; background: var(--sun); font-size: 25px; font-weight: 900; }
-    .success-panel h2 { margin: 0 0 7px; font-size: 23px; font-weight: 900; }
-    .success-panel p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
-    .survey-hero {
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: var(--cream);
-      box-shadow: none;
-    }
-    .survey-hero::after { border-color: rgba(85, 122, 86, .16); }
-    .survey-eyebrow { color: var(--tomato-dark); }
-    .survey-meta span { border: 1px solid var(--line); border-radius: 8px; }
-    .survey-progress { border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
-    .progress-icon { border: 0; border-radius: 10px; }
-    .question-card { border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 5px 18px rgba(48, 41, 28, .04); }
-    .question-number { border: 0; border-radius: 8px; background: var(--tomato-soft); color: var(--tomato-dark); }
-    .answer-option label { border-color: var(--line); border-radius: 9px; }
-    .answer-option label:hover { background: var(--leaf-soft); }
-    .answer-option input:checked + label { border: 1px solid var(--leaf); background: var(--leaf-soft); }
-    .preview-note { border: 1px solid #ead9aa; border-radius: 9px; }
-    .success-panel { border: 1px solid #d3e1cf; border-radius: 15px; }
-    .success-mark { border: 0; }
-    @media (max-width: 560px) {
-      .survey-main { width: min(100% - 24px, 760px); padding-top: 22px; }
-      .survey-hero { padding: 21px 17px; }
-      .survey-progress { top: 66px; padding: 11px 12px; }
-      .question-card { padding: 16px 13px; }
-      .answer-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .answer-option label { min-height: 44px; }
-      .comment-help { margin-left: 0; }
-    }
-    @media (max-width: 360px) {
-      .answer-options { grid-template-columns: 1fr; }
-      .answer-option label { min-height: 40px; }
-    }
-  </style>
+  <link rel="stylesheet" href="../assets/survey.css">
   <script>if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('has-motion');</script>
 </head>
-<body>
-  <a class="skip-link" href="#main">アンケートへスキップ</a>
-  <div class="top-strip">GUNMA KONNYAKU PROJECT · お客さまアンケート</div>
-  <header class="site-header">
+<body class="survey-page" id="top">
+  <a class="skip-link" href="#form-start">アンケートへスキップ</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+  </svg>
+
+  <div class="top-strip">
+    <div class="wrap top-strip-inner">
+      <span>GUNMA KONNYAKU PROJECT</span>
+      <span class="top-strip-note">樹徳高等学校 2SS1班 × ヤツドキクレープ</span>
+    </div>
+  </div>
+
+  <header class="site-header survey-header">
     <div class="wrap header-row">
-      <a class="brand" href="../" aria-label="群馬こんにゃくプロジェクト">
+      <a class="brand" href="../" aria-label="群馬こんにゃくプロジェクトのトップへ">
         <img class="brand-stamp" src="../assets/project-emblem.png" alt="" aria-hidden="true">
         <span class="brand-copy"><span class="brand-name">群馬こんにゃくプロジェクト</span><span class="brand-sub">JUTOKU HIGH SCHOOL · 2SS1</span></span>
       </a>
-      <nav class="nav-links" aria-label="メインナビゲーション">
+      <nav class="nav-links survey-nav" aria-label="メインナビゲーション">
         <a href="../product/">クレープのこと</a>
-        <a class="button button--white" href="../">サイトトップ <span aria-hidden="true">↗</span></a>
+        <a href="../">プロジェクト</a>
+        <a class="button button--berry button--small" href="#form-start">回答する <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
       </nav>
     </div>
   </header>
 
-  <main class="survey-main" id="main">
+  <main id="main">
     <section class="survey-hero" aria-labelledby="survey-title">
-      <div class="survey-hero-content">
-        <p class="survey-eyebrow">HOW WAS YOUR CREPE? · かんたんアンケート</p>
-        <h1 class="survey-title" id="survey-title">クレープの感想、<br>聞かせてください！</h1>
-        <p class="survey-intro">こんにゃく粉入りクレープを食べてくれてありがとうございます。次のおいしさづくりのために、あなたの感想を教えてください。</p>
-        <div class="survey-meta"><span>⏱ 約2分</span><span>全6問 + コメント任意</span><span>名前の入力なし</span></div>
-      </div>
-    </section>
+      <div class="wrap survey-hero-inner">
+        <div class="survey-hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>YOUR VOICE / お客さまアンケート</p>
+          <h1 id="survey-title">クレープの感想、<br><span>聞かせてください。</span></h1>
+          <p class="survey-lead">こんにゃく粉入りいちごクレープを食べてくれてありがとうございます。感じたことを、次のおいしさづくりに活かさせてください。</p>
+          <div class="survey-meta" aria-label="アンケートの概要">
+            <span><i class="meta-mark" aria-hidden="true"></i>全6問</span>
+            <span><i class="meta-mark" aria-hidden="true"></i>約2分</span>
+            <span><i class="meta-mark" aria-hidden="true"></i>名前の入力なし</span>
+          </div>
+          <div class="survey-hero-actions">
+            <a class="button button--berry" href="#form-start">回答をはじめる <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
+            <a class="hero-text-link" href="../product/">クレープのことを見る <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+          </div>
+          <p class="survey-hero-note">回答は商品づくりの参考にだけ使用します。自由記述にも個人情報を書かないようお願いします。</p>
+        </div>
 
-    <section class="survey-progress" aria-label="回答の進捗">
-      <span class="progress-icon" aria-hidden="true">✓</span>
-      <div class="progress-content">
-        <div class="progress-label"><span>選択式の質問に答えよう</span><span class="progress-count" id="progress-count">0 / 6</span></div>
-        <div class="progress-track" id="progress-track" role="progressbar" aria-label="回答した必須質問" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
-          <div class="progress-fill" id="progress-fill"></div>
+        <div class="survey-hero-visual" aria-hidden="true">
+          <svg class="hero-orbit" viewBox="0 0 560 560">
+            <circle cx="280" cy="280" r="246" stroke="#fff" stroke-width="1.2" opacity=".9"/>
+            <circle cx="280" cy="280" r="204" stroke="#2f7f9b" stroke-width="1" stroke-dasharray="2 10" opacity=".32"/>
+            <path d="M455 103c18-24 44-38 76-41-6 29-24 53-53 65" stroke="#4f7656" stroke-width="1.2" opacity=".5"/>
+            <path d="M455 103c17-7 36-14 54-25" stroke="#4f7656" stroke-width="1.2" opacity=".5"/>
+            <path d="M469 422l4 9 9 4-9 4-4 9-4-9-9-4 9-4 4-9Z" fill="#cf4f5e" opacity=".28"/>
+            <path d="M97 183l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" fill="#cf4f5e" opacity=".22"/>
+            <circle cx="447" cy="333" r="4" fill="#cf4f5e" opacity=".28"/>
+          </svg>
+          <div class="hero-paper">
+            <span class="hero-paper-kicker">YOUR VOICE</span>
+            <span class="hero-paper-title">Thank you!</span>
+            <span class="hero-paper-line"></span>
+            <span class="hero-paper-line short"></span>
+            <span class="hero-paper-options"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="hero-paper-meta">6 QUESTIONS / ABOUT 2 MIN</span>
+          </div>
+          <picture>
+            <source srcset="../assets/product-crepe.webp" type="image/webp">
+            <img class="hero-crepe" src="../assets/product-crepe.png" width="1000" height="1363" alt="" decoding="async">
+          </picture>
+          <picture>
+            <source srcset="../assets/strawberry-illustration.webp" type="image/webp">
+            <img class="hero-strawberry" src="../assets/strawberry-illustration.png" width="640" height="512" alt="" decoding="async">
+          </picture>
+          <span class="hero-stamp">2SS1<small>CREPE SURVEY</small></span>
         </div>
       </div>
     </section>
 
-    <form id="survey-form" novalidate>
-      <fieldset class="question-card" data-question>
-        <legend><span class="question-heading"><span class="question-number">01</span><span class="question-title">このクレープの味はいかがでしたか？<span class="required-tag">必須</span></span></span></legend>
-        <div class="answer-options">
-          <div class="answer-option"><input id="taste-very-good" name="taste" type="radio" value="very_tasty"><label for="taste-very-good"><span class="choice-dot"></span>とてもおいしい</label></div>
-          <div class="answer-option"><input id="taste-good" name="taste" type="radio" value="tasty"><label for="taste-good"><span class="choice-dot"></span>おいしい</label></div>
-          <div class="answer-option"><input id="taste-neutral" name="taste" type="radio" value="neutral"><label for="taste-neutral"><span class="choice-dot"></span>ふつう</label></div>
-          <div class="answer-option"><input id="taste-not-great" name="taste" type="radio" value="not_very_tasty"><label for="taste-not-great"><span class="choice-dot"></span>あまりおいしくない</label></div>
-          <div class="answer-option"><input id="taste-bad" name="taste" type="radio" value="not_tasty"><label for="taste-bad"><span class="choice-dot"></span>おいしくない</label></div>
+    <noscript><p class="noscript-note">このアンケートの回答にはJavaScriptが必要です。お手数ですが、ブラウザのJavaScriptを有効にしてお試しください。</p></noscript>
+
+    <section class="survey-shell" aria-label="アンケート回答">
+      <div class="wrap survey-layout">
+        <aside class="survey-side" aria-label="回答の進み具合">
+          <div class="side-card" id="side-card">
+            <p class="side-kicker">PROGRESS</p>
+            <div class="progress-ring" id="progress-ring" style="--progress: 0">
+              <div class="progress-ring-inner"><strong id="progress-count">0</strong><span>/ <span id="progress-total">6</span></span></div>
+            </div>
+            <p class="progress-caption" id="progress-caption">6つの質問に答えてください。</p>
+            <ol class="side-steps" id="side-steps"></ol>
+            <div class="side-meta"><span>約2分</span><span>全6問</span><span>名前なし</span></div>
+            <p class="side-privacy">回答は商品づくりの参考にだけ使用します。個人が特定される情報は収集しません。</p>
+          </div>
+          <a class="side-back" href="../product/"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>商品ページへ戻る</a>
+        </aside>
+
+        <div class="survey-content">
+          <div class="mobile-progress" aria-label="回答の進み具合">
+            <span class="mobile-progress-label">回答の進み具合</span>
+            <div class="mobile-progress-track" id="mobile-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+              <div class="mobile-progress-fill" id="mobile-progress-fill"></div>
+            </div>
+            <span class="mobile-progress-count" id="mobile-progress-count">0 / 6</span>
+          </div>
+
+          <form id="survey-form" novalidate>
+            <div class="form-head" id="form-start">
+              <p class="kicker">06 QUESTIONS / FOR YOU</p>
+              <h2>感じたことを、教えてください。</h2>
+              <p>各質問からひとつ選んでください。最後に自由記述欄があります。</p>
+            </div>
+
+            <div id="question-list"></div>
+
+            <section class="comment-card" id="comment-card" aria-labelledby="comment-title">
+              <div class="question-heading">
+                <span class="question-number" aria-hidden="true">＋</span>
+                <span class="question-copy">
+                  <span class="question-eyebrow">FREE COMMENT</span>
+                  <label class="question-title" id="comment-title" for="comment">気づいたことや感想があれば教えてください</label>
+                  <span class="question-hint">よかったところや「こうだったらいいな」など、自由にお書きください。</span>
+                </span>
+                <span class="required-tag" style="background:#eaf1e7;color:#3c5e43">任意</span>
+              </div>
+              <textarea class="comment-field" id="comment" name="comment" maxlength="300" placeholder="例：もちもちした食感が気に入りました"></textarea>
+              <div class="comment-bottom"><span>名前など個人情報は書かないでください</span><span><span id="comment-count">0</span> / 300</span></div>
+            </section>
+
+            <div class="privacy-note"><span class="privacy-mark" aria-hidden="true"></span><span>お名前や連絡先の入力は不要です。回答は商品づくりの参考に使用します。自由記述にも個人情報を書かないようお願いします。</span></div>
+            <p class="preview-note" id="preview-note" hidden><strong>プレビュー表示です。</strong>送信先がまだ設定されていないため、回答は保存されません。</p>
+            <button class="button button--berry survey-submit" type="submit" id="submit-button">回答を確認する <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+            <p class="send-status" id="send-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <section class="confirm-view" id="confirm-view" aria-labelledby="confirm-title" tabindex="-1" hidden>
+            <div class="confirm-card">
+              <header class="confirm-head">
+                <p class="kicker">CONFIRM</p>
+                <h2 id="confirm-title">この内容で送信します。</h2>
+                <p>回答内容を確認してください。「変更」からいつでも修正できます。</p>
+              </header>
+              <div class="confirm-list" id="confirm-list"></div>
+              <div class="confirm-actions">
+                <button class="button button--berry" type="button" id="confirm-send">この内容で送信する <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+                <button class="button button--outline" type="button" id="confirm-back">回答を修正する</button>
+              </div>
+              <p class="confirm-status" id="confirm-status" role="status" aria-live="polite"></p>
+              <p class="confirm-note">送信後は回答を変更できません。</p>
+            </div>
+          </section>
+
+          <section class="success-view" id="success-view" aria-labelledby="success-title" tabindex="-1" hidden>
+            <div class="success-card">
+              <div class="success-inner">
+                <span class="success-mark" aria-hidden="true"></span>
+                <h2 id="success-title">ありがとうございました！</h2>
+                <p>いただいた感想を、これからの商品づくりに活かします。クレープを食べた感想も、ぜひお友だちに伝えてください。</p>
+                <div class="success-actions">
+                  <a class="button button--berry" href="../product/">商品ページを見る <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+                  <button class="button button--outline" type="button" id="restart-button">もう一度回答する</button>
+                </div>
+                <p class="success-meta">回答は商品づくりの参考にだけ使用します。</p>
+              </div>
+            </div>
+          </section>
         </div>
-      </fieldset>
-
-      <fieldset class="question-card" data-question>
-        <legend><span class="question-heading"><span class="question-number">02</span><span class="question-title">クレープの食感はいかがでしたか？<span class="required-tag">必須</span></span></span></legend>
-        <div class="answer-options">
-          <div class="answer-option"><input id="texture-very-good" name="texture" type="radio" value="very_good"><label for="texture-very-good"><span class="choice-dot"></span>とても良い</label></div>
-          <div class="answer-option"><input id="texture-good" name="texture" type="radio" value="good"><label for="texture-good"><span class="choice-dot"></span>良い</label></div>
-          <div class="answer-option"><input id="texture-neutral" name="texture" type="radio" value="neutral"><label for="texture-neutral"><span class="choice-dot"></span>ふつう</label></div>
-          <div class="answer-option"><input id="texture-not-great" name="texture" type="radio" value="not_very_good"><label for="texture-not-great"><span class="choice-dot"></span>あまり良くない</label></div>
-          <div class="answer-option"><input id="texture-bad" name="texture" type="radio" value="not_good"><label for="texture-bad"><span class="choice-dot"></span>良くない</label></div>
-        </div>
-      </fieldset>
-
-      <fieldset class="question-card" data-question>
-        <legend><span class="question-heading"><span class="question-number">03</span><span class="question-title">こんにゃく特有の香りをどの程度感じましたか？<span class="required-tag">必須</span></span></span></legend>
-        <div class="answer-options">
-          <div class="answer-option"><input id="aroma-none" name="aroma" type="radio" value="not_at_all"><label for="aroma-none"><span class="choice-dot"></span>まったく感じない</label></div>
-          <div class="answer-option"><input id="aroma-little" name="aroma" type="radio" value="hardly"><label for="aroma-little"><span class="choice-dot"></span>あまり感じない</label></div>
-          <div class="answer-option"><input id="aroma-some" name="aroma" type="radio" value="slightly"><label for="aroma-some"><span class="choice-dot"></span>少し感じる</label></div>
-          <div class="answer-option"><input id="aroma-noticeable" name="aroma" type="radio" value="noticeable"><label for="aroma-noticeable"><span class="choice-dot"></span>感じる</label></div>
-          <div class="answer-option"><input id="aroma-strong" name="aroma" type="radio" value="strongly"><label for="aroma-strong"><span class="choice-dot"></span>強く感じる</label></div>
-        </div>
-      </fieldset>
-
-      <fieldset class="question-card" data-question>
-        <legend><span class="question-heading"><span class="question-number">04</span><span class="question-title">こんにゃく特有の味をどの程度感じましたか？<span class="required-tag">必須</span></span></span></legend>
-        <div class="answer-options">
-          <div class="answer-option"><input id="konnyaku-taste-none" name="konnyakuTaste" type="radio" value="not_at_all"><label for="konnyaku-taste-none"><span class="choice-dot"></span>まったく感じない</label></div>
-          <div class="answer-option"><input id="konnyaku-taste-little" name="konnyakuTaste" type="radio" value="hardly"><label for="konnyaku-taste-little"><span class="choice-dot"></span>あまり感じない</label></div>
-          <div class="answer-option"><input id="konnyaku-taste-some" name="konnyakuTaste" type="radio" value="slightly"><label for="konnyaku-taste-some"><span class="choice-dot"></span>少し感じる</label></div>
-          <div class="answer-option"><input id="konnyaku-taste-noticeable" name="konnyakuTaste" type="radio" value="noticeable"><label for="konnyaku-taste-noticeable"><span class="choice-dot"></span>感じる</label></div>
-          <div class="answer-option"><input id="konnyaku-taste-strong" name="konnyakuTaste" type="radio" value="strongly"><label for="konnyaku-taste-strong"><span class="choice-dot"></span>強く感じる</label></div>
-        </div>
-      </fieldset>
-
-      <fieldset class="question-card" data-question>
-        <legend><span class="question-heading"><span class="question-number">05</span><span class="question-title">普段のクレープと比べて、食感の違いを感じましたか？<span class="required-tag">必須</span></span></span></legend>
-        <div class="answer-options">
-          <div class="answer-option"><input id="difference-clear" name="textureDifference" type="radio" value="clear"><label for="difference-clear"><span class="choice-dot"></span>はっきり感じた</label></div>
-          <div class="answer-option"><input id="difference-slight" name="textureDifference" type="radio" value="slight"><label for="difference-slight"><span class="choice-dot"></span>少し感じた</label></div>
-          <div class="answer-option"><input id="difference-none" name="textureDifference" type="radio" value="none"><label for="difference-none"><span class="choice-dot"></span>感じなかった</label></div>
-          <div class="answer-option"><input id="difference-unsure" name="textureDifference" type="radio" value="hard_to_compare"><label for="difference-unsure"><span class="choice-dot"></span>普段のクレープと比べにくい</label></div>
-        </div>
-      </fieldset>
-
-      <fieldset class="question-card" data-question>
-        <legend><span class="question-heading"><span class="question-number">06</span><span class="question-title">機会があれば、また食べたいと思いますか？<span class="required-tag">必須</span></span></span></legend>
-        <div class="answer-options">
-          <div class="answer-option"><input id="again-definitely" name="eatAgain" type="radio" value="definitely"><label for="again-definitely"><span class="choice-dot"></span>ぜひ食べたい</label></div>
-          <div class="answer-option"><input id="again-yes" name="eatAgain" type="radio" value="yes"><label for="again-yes"><span class="choice-dot"></span>食べたい</label></div>
-          <div class="answer-option"><input id="again-maybe" name="eatAgain" type="radio" value="maybe"><label for="again-maybe"><span class="choice-dot"></span>どちらともいえない</label></div>
-          <div class="answer-option"><input id="again-not-really" name="eatAgain" type="radio" value="not_really"><label for="again-not-really"><span class="choice-dot"></span>あまり食べたくない</label></div>
-          <div class="answer-option"><input id="again-no" name="eatAgain" type="radio" value="no"><label for="again-no"><span class="choice-dot"></span>食べたくない</label></div>
-        </div>
-      </fieldset>
-
-      <section class="question-card" aria-labelledby="comment-title">
-        <div class="question-heading">
-          <span class="question-number" aria-hidden="true">＋</span>
-          <label class="question-title" id="comment-title" for="comment">気づいたことや感想があれば教えてください<span class="optional-tag">任意</span></label>
-        </div>
-        <p class="comment-help">よかったところや「こうだったらいいな」など、自由にお書きください。</p>
-        <textarea class="comment-field" id="comment" name="comment" maxlength="300" placeholder="例：もちもちした食感が気に入りました"></textarea>
-        <div class="comment-bottom"><span>名前など個人情報は書かないでください</span><span><span id="comment-count">0</span> / 300</span></div>
-      </section>
-
-      <p class="privacy-note"><span class="privacy-symbol" aria-hidden="true">●</span><span>お名前や連絡先の入力は不要です。回答は商品づくりの参考に使います。自由記述にも個人情報を書かないようお願いします。</span></p>
-      <p class="preview-note">この画面はプレビューです。送信機能はまだ接続されていないため、入力した回答は保存されません。</p>
-      <button class="button button--tomato submit-button" type="submit" id="submit-button">回答を送信する <span aria-hidden="true">→</span></button>
-      <p class="send-status" id="send-status" role="status" aria-live="polite"></p>
-    </form>
-
-    <section class="success-panel" id="success-panel" aria-live="polite" tabindex="-1" hidden>
-      <span class="success-mark" aria-hidden="true">✓</span>
-      <h2>回答ありがとう！</h2>
-      <p>いただいた感想を、これからの商品づくりに活かします。</p>
+      </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer survey-footer">
     <div class="wrap">
       <div class="footer-row">
         <a class="brand" href="../"><img class="brand-stamp" src="../assets/project-emblem.png" alt="" aria-hidden="true"><span class="brand-copy"><span class="brand-name">群馬こんにゃくプロジェクト</span><span class="brand-sub">樹徳高等学校 2SS1班</span></span></a>
-        <nav class="footer-nav" aria-label="フッターナビゲーション"><a href="../">プロジェクト</a><a href="../product/">クレープ紹介</a></nav>
+        <nav class="footer-nav" aria-label="フッターナビゲーション"><a href="../">プロジェクト</a><a href="../product/">クレープ紹介</a><a href="#top">ページ上部へ ↑</a></nav>
       </div>
+      <p class="survey-footer-note">このアンケートは、樹徳高等学校2SS1班とヤツドキクレープの取り組みの一環です。回答は商品づくりの参考にだけ使用します。</p>
       <div class="footer-note"><span>© 2026 樹徳高等学校 2SS1班</span><span>ご協力ありがとうございます！</span></div>
     </div>
   </footer>
 
+  <iframe class="survey-target" id="survey-target" name="survey-target" title="回答送信" tabindex="-1" aria-hidden="true"></iframe>
+
+  <script src="config.js"></script>
+  <script src="questions.js"></script>
+  <script src="survey.js" defer></script>
   <script src="../assets/brand.js" defer></script>
-  <script>
-    (function () {
-      var form = document.getElementById('survey-form');
-      var groups = Array.from(form.querySelectorAll('[data-question]'));
-      var progressCount = document.getElementById('progress-count');
-      var progressTrack = document.getElementById('progress-track');
-      var progressFill = document.getElementById('progress-fill');
-      var comment = document.getElementById('comment');
-      var commentCount = document.getElementById('comment-count');
-      var status = document.getElementById('send-status');
-      var submitButton = document.getElementById('submit-button');
-      var successPanel = document.getElementById('success-panel');
-
-      function updateProgress() {
-        var answered = groups.filter(function (group) {
-          return group.querySelector('input[type="radio"]:checked');
-        }).length;
-        progressCount.textContent = answered + ' / ' + groups.length;
-        progressTrack.setAttribute('aria-valuenow', String(answered));
-        progressFill.style.width = Math.round((answered / groups.length) * 100) + '%';
-      }
-
-      form.addEventListener('change', function (event) {
-        if (event.target.matches('input[type="radio"]')) {
-          updateProgress();
-          status.textContent = '';
-        }
-      });
-
-      comment.addEventListener('input', function () {
-        commentCount.textContent = String(comment.value.length);
-      });
-
-      function getResponse() {
-        var params = new URLSearchParams(window.location.search);
-        var safeId = function (value) {
-          return value && /^[a-zA-Z0-9_-]{1,32}$/.test(value) ? value : null;
-        };
-        var answers = {};
-        groups.forEach(function (group) {
-          var selected = group.querySelector('input[type="radio"]:checked');
-          if (selected) answers[selected.name] = selected.value;
-        });
-        return {
-          schemaVersion: 1,
-          context: {
-            storeId: safeId(params.get('store')),
-            productId: safeId(params.get('product'))
-          },
-          answers: answers,
-          comment: comment.value.trim()
-        };
-      }
-
-      async function submitSurvey(response) {
-        // Firebase接続時に保存処理を追加し、回答日時はサーバー側のtimestampで記録します。
-        void response;
-        throw new Error('送信機能はまだ接続されていません。回答は保存されていません。');
-      }
-
-      form.addEventListener('submit', async function (event) {
-        event.preventDefault();
-        status.textContent = '';
-        var firstUnanswered = groups.find(function (group) {
-          return !group.querySelector('input[type="radio"]:checked');
-        });
-        if (firstUnanswered) {
-          status.textContent = 'まだ選んでいない質問があります。回答してから送信してください。';
-          firstUnanswered.querySelector('input[type="radio"]').focus();
-          firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          return;
-        }
-        submitButton.disabled = true;
-        try {
-          await submitSurvey(getResponse());
-          form.hidden = true;
-          successPanel.hidden = false;
-          successPanel.focus();
-        } catch (error) {
-          status.textContent = error.message || '送信できませんでした。回答は保存されていません。';
-        } finally {
-          submitButton.disabled = false;
-        }
-      });
-      updateProgress();
-    })();
-  </script>
 </body>
 </html>
