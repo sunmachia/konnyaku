@@ -6,3 +6,10 @@
 .DS_Store
 Thumbs.db
 .env
+
+# 撮影した元データ（容量が大きいため公開しない）
+source-media/
+
+# 先生共有用の生成物（share/README.md の手順で作り直す）
+share/konnyaku-site/
+share/*.zip
