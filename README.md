@@ -45,7 +45,7 @@ python3 -m http.server 8000 --directory .
 - `assets/strawberry-illustration.webp` — 苺のイラスト（WebP、PNGフォールバックあり）
 - `assets/crepe-illustration.svg` — プロジェクト紹介ページのクレープイラスト
 - `assets/photos/` — 商品・仕込み・店舗の写真（WebP＋JPEGフォールバック、撮影時の向きを補正済み）
-- `assets/videos/route-1.mp4` — 樹徳高校から店舗方面への道案内動画（前半、960×540に圧縮）
+- `assets/videos/route-1.mp4` — 樹徳高校から店舗方面への道案内動画（前半、960×540に圧縮・音声なし）
 - `assets/videos/route-1-poster.jpg` — 道案内動画のポスター画像
 - `share/konnyaku-site/` — 先生に共有するための静的サイト一式（`share/README.md` の手順で生成。容量が大きいためGit管理外）
 - `404.html` — ページが見つからないときの案内
@@ -92,7 +92,7 @@ QRコード → /survey/ で回答
 ## メモ
 
 - 商品ページの商品写真・仕込み写真・店舗写真は、提供された写真をトリミングし、WebP＋JPEGで書き出しています。元データは容量が大きいため `source-media/`（Git管理外）に置いています。
-- 道案内動画は `IMG_0256.MOV` の前半部分を960×540に圧縮したものです。`IMG_0257.MOV` はファイル末尾の `moov` が欠けており、現状では再生できません。再撮影・再共有されたら `assets/videos/route-2.mp4` として追加し、`product/index.html` と `product-jutoku/index.html` のダイアログに2本目を追加してください。
+- 道案内動画は `IMG_0256.MOV` の前半部分を960×540に圧縮し、音声を外したものです。`IMG_0257.MOV` はファイル末尾の `moov` が欠けており、現状では再生できません。再撮影・再共有されたら `assets/videos/route-2.mp4` として追加し、`product/index.html` と `product-jutoku/index.html` のダイアログに2本目を追加してください。
 - 商品ページを学校サーバーへ移すときは、`share/konnyaku-site/` をそのまま使えます。個別に移す場合は `assets/brand.css`、`assets/product.css`、`assets/product.js`、`assets/photos/`、`assets/videos/`、`assets/jutoku-chrome.css`、`assets/jutoku-chrome.js`、`assets/jutoku/` を一緒に配置してください。
 - `product-jutoku/` は学校サイト掲載用の複製です。商品ページ本体（`product/index.html`）と同じ内容を保つように更新してください。
 - 学校ヘッダー・フッターは、2026年9月時点の樹徳高校サイト（Wayback Machine のアーカイブ）を参照して再現しています。公開時は学校の公式ロゴ・画像・最新のメニュー構成に差し替えてください。学校内の各リンクは実際の学校サイトURLを指しています。
