@@ -47,7 +47,7 @@ python3 -m http.server 8000 --directory .
 - `assets/photos/` — 商品・仕込み・店舗の写真（WebP＋JPEGフォールバック、撮影時の向きを補正済み）
 - `assets/videos/route-1.mp4` — 樹徳高校から店舗方面への道案内動画（前半、960×540に圧縮・音声なし）
 - `assets/videos/route-1-poster.jpg` — 道案内動画のポスター画像
-- `share/konnyaku-site/` — 先生に共有するための静的サイト一式（`share/README.md` の手順で生成。容量が大きいためGit管理外）
+- `share/konnyaku-site/` — 先生に共有するための静的サイト一式（`share/build.sh` で生成。商品ページ単体版とアンケートは含めない。容量が大きいためGit管理外）
 - `404.html` — ページが見つからないときの案内
 - `robots.txt` — 検索エンジン向け設定（管理画面は除外）
 
@@ -84,7 +84,7 @@ QRコード → /survey/ で回答
 - **活動記録**: `index.html` の「活動記録」セクションを更新する
 - **フェーズ**: 商品ページとプロジェクト紹介ページの表記を揃えて更新する
 - **商品情報**: `product/index.html` と `product-jutoku/index.html` の両方に、商品名・販売期間・価格・トッピングを反映する。商品名は検討中のため「（仮）」表記を残す
-- **共有用ファイル**: 更新後は `share/konnyaku-site/` を作り直す（`rsync -a --delete` の例は `share/README.md` を参照）
+- **共有用ファイル**: 更新後は `SURVEY_URL=https://konnyaku-ss.onrender.com/survey/ ./share/build.sh` で `share/konnyaku-site/` とzipを作り直す
 - **アンケート**: 設問は `survey/questions.js` と `gas/Code.gs` の両方を更新する。GASは変更後に新しいバージョンで再デプロイする
 - **SNS**: アカウントが決まったら「今後の予定」にリンクを追加する
 - **OGP**: 公開URLが決まったら `og:url` と `og:image` を追加する（現在は画像なし）
