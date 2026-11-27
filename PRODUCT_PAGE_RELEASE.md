@@ -5,27 +5,28 @@
 Renderの公開サイトURLの末尾に `/product/` を付けたページです。
 
 ```text
-https://<Renderの公開URL>/product/
+https://konnyaku-ss.onrender.com/product/
 ```
 
 樹徳高校サイトのヘッダー・フッターを組み込んだ確認用の複製は `/product-jutoku/` です。
 
 ```text
-https://<Renderの公開URL>/product-jutoku/
+https://konnyaku-ss.onrender.com/product-jutoku/
 ```
 
 ## 先生に共有するファイル
 
 `share/konnyaku-site/` に、そのまま静的サーバーへ置ける形でサイト一式を複製しています。`share/konnyaku-site/` の中身を学校のサーバーへアップロードすれば、以下のページが表示できます。
 
-このフォルダと `share/konnyaku-site.zip` は容量が大きいためGit管理外です。必要なときに `share/README.md` の手順で作り直してください。
+このフォルダと `share/konnyaku-site.zip` は容量が大きいためGit管理外です。必要なときに `SURVEY_URL=https://konnyaku-ss.onrender.com/survey/ ./share/build.sh` で作り直してください。
 
 ```text
 https://<学校サイトのURL>/product-jutoku/
 ```
 
 - `share/README.md` に、アップロード方法と更新方法をまとめています
-- 商品ページだけでなく、プロジェクト紹介・アンケート・404ページも含みます
+- 商品ページ単体版（`product/`）とアンケート（`survey/`）は含めません。アンケートはRender側で管理し、学校版のボタンだけRenderのURLを指すように差し替えます
+- 商品ページに加えて、プロジェクト紹介・404ページを含みます
 - 写真・動画は最適化したものだけを含み、撮影した元データ（`source-media/`）は含みません
 - 学校サイトのヘッダー・フッターは、2026年9月時点の公開デザインを再現したものです。公開時は学校の公式ロゴ・画像・最新のメニュー構成に差し替えてください
 - 学校内の各リンクは、実際の樹徳高校サイトのURLを指しています
@@ -72,5 +73,7 @@ https://<学校サイトのURL>/product-jutoku/
 - `assets/project-emblem.png` — サイトロゴ・アイコン
 - `assets/strawberry-illustration.webp`、`assets/strawberry-illustration.png` — 苺のイラスト（WebP＋フォールバック）
 - `assets/product-crepe.webp`、`assets/product-crepe.png` — アンケートページで使用する旧商品イメージ
-- `share/konnyaku-site/` — 先生に共有する静的サイト一式
+- `share/konnyaku-site/` — 先生に共有する静的サイト一式（単体版商品ページ・アンケートは含めない）
+- `share/build.sh` — 共有用フォルダとzipを作り直すスクリプト
 - `share/README.md` — 共有・アップロード手順
+- `share/README-for-teacher.txt` — 先生向け説明書の元ファイル
