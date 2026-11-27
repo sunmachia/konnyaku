@@ -5,7 +5,7 @@
 - 公開サイト: Render Static Site
 - 技術: HTML + CSS + バニラJavaScript
 - ビルド不要の静的サイト
-- 商品: こんにゃく粉入りいちごクレープ。販売店はヤツドキクレープ。販売日・価格は確認後に掲載
+- 商品: こんにゃく粉入りいちごクレープ（仮称）。販売店はヤツドキクレープ。2026年12月12日または13日から1ヶ月間、700円（通常750円）で販売予定
 
 ## 開発
 
@@ -41,9 +41,13 @@ python3 -m http.server 8000 --directory .
 - `assets/jutoku-chrome.css` — 樹徳高校サイトのヘッダー・フッター専用スタイル（`jutoku-` 接頭辞でスコープ化）
 - `assets/jutoku-chrome.js` — 学校ヘッダーのモバイルメニュー
 - `assets/jutoku/` — 学校ロゴ、ナビゲーション画像、フッター背景（2026年9月時点の公開サイトから取得）
-- `assets/product-crepe.webp` — 商品イメージ（WebP、PNGフォールバックあり）
+- `assets/product-crepe.webp` — 旧商品イメージ（アンケートページで使用。WebP、PNGフォールバックあり）
 - `assets/strawberry-illustration.webp` — 苺のイラスト（WebP、PNGフォールバックあり）
-- `assets/crepe-illustration.svg` — オリジナルのクレープイラスト
+- `assets/crepe-illustration.svg` — プロジェクト紹介ページのクレープイラスト
+- `assets/photos/` — 商品・仕込み・店舗の写真（WebP＋JPEGフォールバック、撮影時の向きを補正済み）
+- `assets/videos/route-1.mp4` — 樹徳高校から店舗方面への道案内動画（前半、960×540に圧縮）
+- `assets/videos/route-1-poster.jpg` — 道案内動画のポスター画像
+- `share/konnyaku-site/` — 先生に共有するための静的サイト一式（`share/README.md` の手順で生成。容量が大きいためGit管理外）
 - `404.html` — ページが見つからないときの案内
 - `robots.txt` — 検索エンジン向け設定（管理画面は除外）
 
@@ -79,16 +83,18 @@ QRコード → /survey/ で回答
 
 - **活動記録**: `index.html` の「活動記録」セクションを更新する
 - **フェーズ**: 商品ページとプロジェクト紹介ページの表記を揃えて更新する
-- **商品情報**: `product/index.html` にいちごクレープとヤツドキクレープの情報を掲載する。販売日・価格は確認後に反映する
+- **商品情報**: `product/index.html` と `product-jutoku/index.html` の両方に、商品名・販売期間・価格・トッピングを反映する。商品名は検討中のため「（仮）」表記を残す
+- **共有用ファイル**: 更新後は `share/konnyaku-site/` を作り直す（`rsync -a --delete` の例は `share/README.md` を参照）
 - **アンケート**: 設問は `survey/questions.js` と `gas/Code.gs` の両方を更新する。GASは変更後に新しいバージョンで再デプロイする
 - **SNS**: アカウントが決まったら「今後の予定」にリンクを追加する
 - **OGP**: 公開URLが決まったら `og:url` と `og:image` を追加する（現在は画像なし）
 
 ## メモ
 
-- 商品ページのクレープ・苺イラストは提供された画像をWebP化して使用しています。実際の商品写真が用意できたら置き換えられます。
-- 商品ページを学校サーバーへ移すときは、`assets/brand.css`、`assets/product.css`、`assets/product.js`、画像・アイコンも一緒に配置するか、参照先を調整してください。
-- `product-jutoku/` は学校サイト掲載用の複製です。商品ページ本体（`product/index.html`）と共通スタイルには手を加えていません。学校サイトへ移すときは `assets/jutoku-chrome.css`、`assets/jutoku-chrome.js`、`assets/jutoku/` も一緒に配置してください。
+- 商品ページの商品写真・仕込み写真・店舗写真は、提供された写真をトリミングし、WebP＋JPEGで書き出しています。元データは容量が大きいため `source-media/`（Git管理外）に置いています。
+- 道案内動画は `IMG_0256.MOV` の前半部分を960×540に圧縮したものです。`IMG_0257.MOV` はファイル末尾の `moov` が欠けており、現状では再生できません。再撮影・再共有されたら `assets/videos/route-2.mp4` として追加し、`product/index.html` と `product-jutoku/index.html` のダイアログに2本目を追加してください。
+- 商品ページを学校サーバーへ移すときは、`share/konnyaku-site/` をそのまま使えます。個別に移す場合は `assets/brand.css`、`assets/product.css`、`assets/product.js`、`assets/photos/`、`assets/videos/`、`assets/jutoku-chrome.css`、`assets/jutoku-chrome.js`、`assets/jutoku/` を一緒に配置してください。
+- `product-jutoku/` は学校サイト掲載用の複製です。商品ページ本体（`product/index.html`）と同じ内容を保つように更新してください。
 - 学校ヘッダー・フッターは、2026年9月時点の樹徳高校サイト（Wayback Machine のアーカイブ）を参照して再現しています。公開時は学校の公式ロゴ・画像・最新のメニュー構成に差し替えてください。学校内の各リンクは実際の学校サイトURLを指しています。
 - スクロール演出はOSの「視差効果を減らす」設定が有効な場合、自動的に停止します。
 - 商品ページは、デスクトップの十分な高さがある画面で1セクションずつ止まるスクロールになります。学校ヘッダーを追加した `product-jutoku/` でも、商品・店舗・アンケートの各セクションで止まります。小さい画面や「視差効果を減らす」設定では通常のスクロールになります。

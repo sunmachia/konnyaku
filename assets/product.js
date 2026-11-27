@@ -26,6 +26,35 @@
     window.addEventListener('scroll', updateHeader, { passive: true });
   }
 
+  var routeDialog = document.getElementById('route-dialog');
+  var routeOpen = document.querySelector('[data-route-open]');
+  var routeClose = document.querySelector('[data-route-close]');
+  if (routeDialog && routeOpen) {
+    routeOpen.addEventListener('click', function () {
+      if (typeof routeDialog.showModal === 'function') {
+        routeDialog.showModal();
+      } else {
+        routeDialog.setAttribute('open', '');
+      }
+    });
+    if (routeClose) {
+      routeClose.addEventListener('click', function () {
+        routeDialog.close();
+      });
+    }
+    routeDialog.addEventListener('click', function (event) {
+      if (event.target === routeDialog) {
+        routeDialog.close();
+      }
+    });
+    routeDialog.addEventListener('close', function () {
+      var video = routeDialog.querySelector('video');
+      if (video) {
+        video.pause();
+      }
+    });
+  }
+
   if ('IntersectionObserver' in window) {
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
