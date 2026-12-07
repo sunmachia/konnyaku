@@ -77,3 +77,18 @@ https://<学校サイトのURL>/product-jutoku/
 - `share/build.sh` — 共有用フォルダとzipを作り直すスクリプト
 - `share/README.md` — 共有・アップロード手順
 - `share/README-for-teacher.txt` — 先生向け説明書の元ファイル
+- `go/index.html` — ポスターQRの飛び先（リダイレクト専用。学校配布ZIPには含めない）
+
+## ポスターQRの飛び先
+
+ポスターのQRコードは、商品ページ本体ではなくリダイレクト専用の `/go/` を指す。
+
+```text
+https://konnyaku-ss.onrender.com/go/
+```
+
+- 現在は `https://konnyaku-ss.onrender.com/product-jutoku/` へ転送する
+- 学校ページが公開されたら、`go/index.html` 内のURLを3か所とも学校ページのURLへ差し替える
+- `product-jutoku/index.html` にはリダイレクトを入れない。学校配布用ZIPにそのまま入ってしまい、学校側のページが転送されてしまうため
+- `share/build.sh` は `go/` をコピーしない（許可リスト方式）ので、ZIPには含まれない
+- 印刷前にRenderへデプロイし、`/go/` が開くことを確認する
