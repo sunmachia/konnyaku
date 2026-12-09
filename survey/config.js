@@ -6,6 +6,6 @@
  */
 window.KONNYAKU_SURVEY_CONFIG = {
   gasEndpoint: '',
-  surveyVersion: '2026-11-24',
+  surveyVersion: '2026-12-09',
   adminAutoRefreshSeconds: 30
 };
