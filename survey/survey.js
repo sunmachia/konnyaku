@@ -99,7 +99,10 @@
     var html = productQuestions.map(function (question, index) {
       var options = question.options.map(function (option) {
         var inputId = 'answer-' + question.id + '-' + option.value;
-        return '<div class="answer-option">'
+        var mutedStyle = option.muted
+          ? ' data-muted="true" style="--choice-color:' + escapeHtml(option.color) + ';--choice-tint:' + escapeHtml(option.tint) + '"'
+          : '';
+        return '<div class="answer-option"' + mutedStyle + '>'
           + '<input type="radio" id="' + inputId + '" name="' + escapeHtml(question.id) + '" value="' + escapeHtml(option.value) + '" required>'
           + '<label for="' + inputId + '">'
           + '<span class="choice-indicator" aria-hidden="true"></span>'
