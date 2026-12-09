@@ -56,8 +56,8 @@ window.KONNYAKU_SURVEY.questions = [
       { value: 'very_tasty', label: 'とてもおいしい', color: '#4f7656' },
       { value: 'tasty', label: 'おいしい', color: '#82a583' },
       { value: 'neutral', label: 'ふつう', color: '#d9d3c5' },
-      { value: 'not_very_tasty', label: 'あまりおいしくない', color: '#e6a7a0' },
-      { value: 'not_tasty', label: 'おいしくない', color: '#cf4f5e' }
+      { value: 'not_very_tasty', label: '少し好みに合わなかった', color: '#b8ab97', tint: '#f5f1ea', muted: true },
+      { value: 'not_tasty', label: '好みに合わなかった', color: '#8a8175', tint: '#f0ede7', muted: true }
     ]
   },
   {

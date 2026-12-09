@@ -60,8 +60,8 @@ var QUESTIONS = [
       ['very_tasty', 'とてもおいしい'],
       ['tasty', 'おいしい'],
       ['neutral', 'ふつう'],
-      ['not_very_tasty', 'あまりおいしくない'],
-      ['not_tasty', 'おいしくない']
+      ['not_very_tasty', '少し好みに合わなかった'],
+      ['not_tasty', '好みに合わなかった']
     ]
   },
   {

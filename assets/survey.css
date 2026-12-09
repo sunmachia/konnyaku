@@ -806,6 +806,20 @@ fieldset.question-card { min-width: 0; }
   border-color: var(--accent);
   background: var(--accent);
 }
+.answer-option[data-muted="true"] label:hover {
+  border-color: var(--choice-color);
+  background: var(--choice-tint);
+  color: var(--ink);
+}
+.answer-option[data-muted="true"] input:checked + label {
+  border-color: var(--choice-color);
+  background: var(--choice-tint);
+  color: var(--ink);
+}
+.answer-option[data-muted="true"] input:checked + label .choice-indicator {
+  border-color: var(--choice-color);
+  background: var(--choice-color);
+}
 .answer-option input:checked + label .choice-indicator::after {
   width: 5px;
   height: 9px;
