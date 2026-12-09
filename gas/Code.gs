@@ -17,7 +17,7 @@
 
 var SHEET_NAME = 'responses';
 var TIMEZONE = 'Asia/Tokyo';
-var SCRIPT_VERSION = '2026-11-24';
+var SCRIPT_VERSION = '2026-12-09';
 var PASSWORD_MIN_LENGTH = 8;
 var PASSWORD_HASH_PROP = 'ADMIN_PASSWORD_HASH';
 var PASSWORD_SALT_PROP = 'ADMIN_PASSWORD_SALT';
@@ -29,6 +29,30 @@ var MAX_REPORT_COMMENTS = 500;
  * 並び順がスプレッドシートの列順になります。
  */
 var QUESTIONS = [
+  {
+    id: 'age',
+    label: '年齢',
+    options: [
+      ['under_10', '10代未満'],
+      ['10s', '10代'],
+      ['20s', '20代'],
+      ['30s', '30代'],
+      ['40s', '40代'],
+      ['50s', '50代'],
+      ['60s_over', '60代以上']
+    ]
+  },
+  {
+    id: 'gender',
+    label: '性別',
+    optional: true,
+    options: [
+      ['female', '女性'],
+      ['male', '男性'],
+      ['other', 'その他'],
+      ['no_answer', '回答しない']
+    ]
+  },
   {
     id: 'taste',
     label: '味',
@@ -305,6 +329,10 @@ function validate_(params) {
   QUESTIONS.forEach(function (question) {
     var value = String(params[question.id] || '').trim();
     var allowed = question.options.map(function (option) { return option[0]; });
+    if (question.optional && !value) {
+      answers[question.id] = '';
+      return;
+    }
     if (allowed.indexOf(value) === -1) {
       throw new Error('Invalid answer: ' + question.id + '=' + value);
     }

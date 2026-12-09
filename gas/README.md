@@ -48,7 +48,7 @@ GASのWebアプリはCORSの制約があるため、回答送信は `fetch` で�
 ```js
 window.KONNYAKU_SURVEY_CONFIG = {
   gasEndpoint: 'https://script.google.com/macros/s/xxxxxxxx/exec',
-  surveyVersion: '2026-11-24',
+  surveyVersion: '2026-12-09',
   adminAutoRefreshSeconds: 30
 };
 ```
@@ -145,7 +145,7 @@ setAdminPassword('新しいパスワード');
 WebアプリのURLを知っていれば誰でも回答POSTを送れます。現在は次の対策を入れています。
 
 - 画面に見えない `website` 項目（ハニーポット）
-- 全6問の必須チェックと選択肢の許可リスト
+- 全8問（うち性別は任意）の必須チェックと選択肢の許可リスト
 - コメントは300文字まで
 - 同一 `requestId` の二重保存防止
 - 管理APIのパスワード認証

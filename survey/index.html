@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="もちもちいちごクレープをお召し上がりいただいた方へのアンケートです。全6問、約2分で回答できます。">
+  <meta name="description" content="もちもちいちごクレープをお召し上がりいただいた方へのアンケートです。全8問、約2分で回答できます。">
   <meta name="theme-color" content="#eaf7fb">
   <meta name="color-scheme" content="light">
   <meta name="format-detection" content="telephone=no">
@@ -11,7 +11,7 @@
   <meta property="og:locale" content="ja_JP">
   <meta property="og:site_name" content="群馬こんにゃくプロジェクト">
   <meta property="og:title" content="クレープの感想を聞かせてください｜群馬こんにゃくプロジェクト">
-  <meta property="og:description" content="もちもちいちごクレープの感想をお聞かせください。全6問、約2分、名前の入力はありません。">
+  <meta property="og:description" content="もちもちいちごクレープの感想をお聞かせください。全8問、約2分、性別は任意です。">
   <title>クレープの感想を聞かせてください｜群馬こんにゃくプロジェクト</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,16 +53,16 @@
   </header>
 
   <main id="main">
-    <section class="survey-hero" aria-labelledby="survey-title">
-      <div class="wrap survey-hero-inner">
+    <section class="survey-hero survey-hero--compact" aria-labelledby="survey-title">
+      <div class="wrap survey-hero-inner survey-hero-inner--compact">
         <div class="survey-hero-copy">
           <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>YOUR VOICE / お客さまアンケート</p>
           <h1 id="survey-title">クレープの感想、<br><span>聞かせてください。</span></h1>
-          <p class="survey-lead">もちもちいちごクレープを食べてくれてありがとうございます。感じたことを、次のおいしさづくりに活かさせてください。</p>
+          <p class="survey-lead">もちもちいちごクレープを食べてくれてありがとうございます。8問・約2分で終わります。感じたことを、次のおいしさづくりに活かさせてください。</p>
           <div class="survey-meta" aria-label="アンケートの概要">
-            <span><i class="meta-mark" aria-hidden="true"></i>全6問</span>
+            <span><i class="meta-mark" aria-hidden="true"></i>全8問</span>
             <span><i class="meta-mark" aria-hidden="true"></i>約2分</span>
-            <span><i class="meta-mark" aria-hidden="true"></i>名前の入力なし</span>
+            <span><i class="meta-mark" aria-hidden="true"></i>性別は任意</span>
           </div>
           <div class="survey-hero-actions">
             <a class="button button--berry" href="#form-start">回答をはじめる <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
@@ -71,33 +71,16 @@
           <p class="survey-hero-note">回答は商品づくりの参考にだけ使用します。自由記述にも個人情報を書かないようお願いします。</p>
         </div>
 
-        <div class="survey-hero-visual" aria-hidden="true">
-          <svg class="hero-orbit" viewBox="0 0 560 560">
-            <circle cx="280" cy="280" r="246" stroke="#fff" stroke-width="1.2" opacity=".9"/>
-            <circle cx="280" cy="280" r="204" stroke="#2f7f9b" stroke-width="1" stroke-dasharray="2 10" opacity=".32"/>
-            <path d="M455 103c18-24 44-38 76-41-6 29-24 53-53 65" stroke="#4f7656" stroke-width="1.2" opacity=".5"/>
-            <path d="M455 103c17-7 36-14 54-25" stroke="#4f7656" stroke-width="1.2" opacity=".5"/>
-            <path d="M469 422l4 9 9 4-9 4-4 9-4-9-9-4 9-4 4-9Z" fill="#cf4f5e" opacity=".28"/>
-            <path d="M97 183l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" fill="#cf4f5e" opacity=".22"/>
-            <circle cx="447" cy="333" r="4" fill="#cf4f5e" opacity=".28"/>
-          </svg>
-          <div class="hero-paper">
-            <span class="hero-paper-kicker">YOUR VOICE</span>
-            <span class="hero-paper-title">Thank you!</span>
-            <span class="hero-paper-line"></span>
-            <span class="hero-paper-line short"></span>
-            <span class="hero-paper-options"><i></i><i></i><i></i><i></i><i></i></span>
-            <span class="hero-paper-meta">6 QUESTIONS / ABOUT 2 MIN</span>
-          </div>
+        <div class="survey-hero-visual survey-hero-visual--compact" aria-hidden="true">
           <picture>
             <source srcset="../assets/product-crepe.webp" type="image/webp">
-            <img class="hero-crepe" src="../assets/product-crepe.png" width="1000" height="1363" alt="" decoding="async">
+            <img class="intro-crepe" src="../assets/product-crepe.png" width="1000" height="1363" alt="" decoding="async">
           </picture>
           <picture>
             <source srcset="../assets/strawberry-illustration.webp" type="image/webp">
-            <img class="hero-strawberry" src="../assets/strawberry-illustration.png" width="640" height="512" alt="" decoding="async">
+            <img class="intro-strawberry" src="../assets/strawberry-illustration.png" width="640" height="512" alt="" decoding="async">
           </picture>
-          <span class="hero-stamp">2SS1<small>CREPE SURVEY</small></span>
+          <span class="intro-stamp">2SS1<small>CREPE SURVEY</small></span>
         </div>
       </div>
     </section>
@@ -105,37 +88,22 @@
     <noscript><p class="noscript-note">このアンケートの回答にはJavaScriptが必要です。お手数ですが、ブラウザのJavaScriptを有効にしてお試しください。</p></noscript>
 
     <section class="survey-shell" aria-label="アンケート回答">
-      <div class="wrap survey-layout">
-        <aside class="survey-side" aria-label="回答の進み具合">
-          <div class="side-card" id="side-card">
-            <p class="side-kicker">PROGRESS</p>
-            <div class="progress-ring" id="progress-ring" style="--progress: 0">
-              <div class="progress-ring-inner"><strong id="progress-count">0</strong><span>/ <span id="progress-total">6</span></span></div>
-            </div>
-            <p class="progress-caption" id="progress-caption">6つの質問に答えてください。</p>
-            <ol class="side-steps" id="side-steps"></ol>
-            <div class="side-meta"><span>約2分</span><span>全6問</span><span>名前なし</span></div>
-            <p class="side-privacy">回答は商品づくりの参考にだけ使用します。個人が特定される情報は収集しません。</p>
-          </div>
-          <a class="side-back" href="../product/"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>商品ページへ戻る</a>
-        </aside>
-
+      <div class="wrap survey-layout survey-layout--simple">
         <div class="survey-content">
-          <div class="mobile-progress" aria-label="回答の進み具合">
-            <span class="mobile-progress-label">回答の進み具合</span>
-            <div class="mobile-progress-track" id="mobile-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
-              <div class="mobile-progress-fill" id="mobile-progress-fill"></div>
+          <div class="survey-progress" aria-label="回答の進み具合">
+            <div class="survey-progress-head">
+              <span class="survey-progress-label">回答の進み具合</span>
+              <span class="survey-progress-count" id="progress-count">0 / 7</span>
             </div>
-            <span class="mobile-progress-count" id="mobile-progress-count">0 / 6</span>
+            <div class="survey-progress-track" id="progress-track" role="progressbar" aria-label="回答の進み具合" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+              <div class="survey-progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="survey-progress-caption" id="progress-caption">必須の質問は7問です。性別は任意です。</p>
           </div>
 
           <form id="survey-form" novalidate>
-            <div class="form-head" id="form-start">
-              <p class="kicker">06 QUESTIONS / FOR YOU</p>
-              <h2>感じたことを、教えてください。</h2>
-              <p>各質問からひとつ選んでください。最後に自由記述欄があります。</p>
-            </div>
-
+            <div id="form-start" class="form-start-anchor"></div>
+            <div id="profile-list"></div>
             <div id="question-list"></div>
 
             <section class="comment-card" id="comment-card" aria-labelledby="comment-title">
@@ -146,7 +114,7 @@
                   <label class="question-title" id="comment-title" for="comment">気づいたことや感想があれば教えてください</label>
                   <span class="question-hint">よかったところや「こうだったらいいな」など、自由にお書きください。</span>
                 </span>
-                <span class="required-tag" style="background:#eaf1e7;color:#3c5e43">任意</span>
+                <span class="required-tag required-tag--optional">任意</span>
               </div>
               <textarea class="comment-field" id="comment" name="comment" maxlength="300" placeholder="例：もちもちした食感が気に入りました"></textarea>
               <div class="comment-bottom"><span>名前など個人情報は書かないでください</span><span><span id="comment-count">0</span> / 300</span></div>

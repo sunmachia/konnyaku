@@ -8,7 +8,7 @@
   var refreshSeconds = Math.max(10, Number(config.adminAutoRefreshSeconds) || 30);
   var storageKey = 'konnyaku-survey-admin-key';
   var questionById = {};
-  var barQuestionIds = ['taste', 'texture', 'aroma', 'konnyakuTaste', 'textureDifference'];
+  var barQuestionIds = ['age', 'gender', 'taste', 'texture', 'aroma', 'konnyakuTaste', 'textureDifference'];
   var repeatId = 'eatAgain';
 
   var scoreMaps = {
@@ -829,6 +829,8 @@
       '家族にも好評でした。また食べたいです。'
     ];
     var weights = {
+      age: [2, 26, 24, 20, 14, 9, 5],
+      gender: [52, 44, 2, 2],
       taste: [30, 34, 21, 10, 5],
       texture: [24, 35, 25, 11, 5],
       aroma: [22, 31, 28, 14, 5],

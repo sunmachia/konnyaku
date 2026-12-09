@@ -7,17 +7,24 @@
   var form = document.getElementById('survey-form');
   if (!form || !questions.length) return;
 
+  var profileQuestions = questions.filter(function (question) {
+    return question.group === 'profile';
+  });
+  var productQuestions = questions.filter(function (question) {
+    return question.group !== 'profile';
+  });
+  var requiredQuestions = questions.filter(function (question) {
+    return question.required !== false;
+  });
+
   var elements = {
+    profileList: document.getElementById('profile-list'),
     questionList: document.getElementById('question-list'),
-    sideSteps: document.getElementById('side-steps'),
-    sideCard: document.getElementById('side-card'),
-    progressRing: document.getElementById('progress-ring'),
+    progress: document.querySelector('.survey-progress'),
     progressCount: document.getElementById('progress-count'),
-    progressTotal: document.getElementById('progress-total'),
+    progressTrack: document.getElementById('progress-track'),
+    progressFill: document.getElementById('progress-fill'),
     progressCaption: document.getElementById('progress-caption'),
-    mobileTrack: document.getElementById('mobile-progress-track'),
-    mobileFill: document.getElementById('mobile-progress-fill'),
-    mobileCount: document.getElementById('mobile-progress-count'),
     comment: document.getElementById('comment'),
     commentCount: document.getElementById('comment-count'),
     previewNote: document.getElementById('preview-note'),
@@ -33,18 +40,17 @@
     submitFrame: document.getElementById('survey-target')
   };
 
-  var total = questions.length;
+  var total = requiredQuestions.length;
   var requestId = createRequestId();
   var sending = false;
   var originalTitle = document.title;
   var idleSendHtml = elements.confirmSend.innerHTML;
 
-  elements.progressTotal.textContent = String(total);
-  elements.mobileTrack.setAttribute('aria-valuemax', String(total));
-  elements.mobileCount.textContent = '0 / ' + total;
+  elements.progressCount.textContent = '0 / ' + total;
+  elements.progressTrack.setAttribute('aria-valuemax', String(total));
 
+  renderProfile();
   renderQuestions();
-  renderSideSteps();
   bindEvents();
   updateProgress();
 
@@ -56,8 +62,41 @@
     return String(config.gasEndpoint || '').trim();
   }
 
+  function renderProfile() {
+    if (!profileQuestions.length) return;
+
+    var fields = profileQuestions.map(function (question) {
+      var options = question.options.map(function (option) {
+        var inputId = 'answer-' + question.id + '-' + option.value;
+        return '<div class="answer-option">'
+          + '<input type="radio" id="' + inputId + '" name="' + escapeHtml(question.id) + '" value="' + escapeHtml(option.value) + '"' + (question.required === false ? '' : ' required') + '>'
+          + '<label for="' + inputId + '">'
+          + '<span class="choice-indicator" aria-hidden="true"></span>'
+          + '<span class="choice-label">' + escapeHtml(option.label) + '</span>'
+          + '</label>'
+          + '</div>';
+      }).join('');
+
+      return '<fieldset class="profile-field" id="question-' + escapeHtml(question.id) + '" data-question="' + escapeHtml(question.id) + '" data-accent="' + escapeHtml(question.accent) + '">'
+        + '<legend class="profile-legend"><span class="profile-title">' + escapeHtml(question.title) + '</span>' + requiredTag(question) + '</legend>'
+        + '<p class="profile-hint">' + escapeHtml(question.hint) + '</p>'
+        + '<div class="profile-options answer-options">' + options + '</div>'
+        + '<p class="question-error" hidden>この質問を選んでください。</p>'
+        + '</fieldset>';
+    }).join('');
+
+    elements.profileList.innerHTML = '<section class="profile-card" aria-labelledby="profile-title">'
+      + '<div class="profile-card-head">'
+      + '<span class="question-eyebrow">ABOUT YOU</span>'
+      + '<h2 id="profile-title">あなたについて</h2>'
+      + '<p>年齢は必須です。性別は任意で、回答しなくても送信できます。</p>'
+      + '</div>'
+      + fields
+      + '</section>';
+  }
+
   function renderQuestions() {
-    var html = questions.map(function (question, index) {
+    var html = productQuestions.map(function (question, index) {
       var options = question.options.map(function (option) {
         var inputId = 'answer-' + question.id + '-' + option.value;
         return '<div class="answer-option">'
@@ -77,7 +116,7 @@
         + '<span class="question-title">' + escapeHtml(question.title) + '</span>'
         + '<span class="question-hint">' + escapeHtml(question.hint) + '</span>'
         + '</span>'
-        + '<span class="required-tag">必須</span>'
+        + requiredTag(question)
         + '</span></legend>'
         + '<div class="answer-options" style="--option-count:' + question.options.length + '">' + options + '</div>'
         + '<p class="question-error" hidden>この質問を選んでください。</p>'
@@ -87,19 +126,16 @@
     elements.questionList.innerHTML = html;
   }
 
-  function renderSideSteps() {
-    elements.sideSteps.innerHTML = questions.map(function (question) {
-      return '<li><button class="side-step" type="button" data-target="question-' + escapeHtml(question.id) + '">'
-        + '<span class="side-step-number" aria-hidden="true">' + escapeHtml(question.no) + '</span>'
-        + '<span>' + escapeHtml(question.navLabel || question.title) + '</span>'
-        + '</button></li>';
-    }).join('');
+  function requiredTag(question) {
+    return question.required === false
+      ? '<span class="required-tag required-tag--optional">任意</span>'
+      : '<span class="required-tag">必須</span>';
   }
 
   function bindEvents() {
     form.addEventListener('change', function (event) {
       if (!event.target.matches('input[type="radio"]')) return;
-      var card = event.target.closest('.question-card');
+      var card = event.target.closest('[data-question]');
       if (card) {
         card.classList.remove('is-missing');
         var error = card.querySelector('.question-error');
@@ -139,17 +175,6 @@
       resetSurvey();
     });
 
-    elements.sideSteps.addEventListener('click', function (event) {
-      var button = event.target.closest('[data-target]');
-      if (!button) return;
-      if (!elements.successView.hidden) return;
-      if (!elements.confirmView.hidden) showForm();
-      var target = document.getElementById(button.getAttribute('data-target'));
-      scrollToTarget(target);
-      var input = target ? target.querySelector('input:checked') || target.querySelector('input') : null;
-      if (input) window.setTimeout(function () { input.focus({ preventScroll: true }); }, 340);
-    });
-
     document.addEventListener('click', function (event) {
       var link = event.target.closest('a[href="#form-start"]');
       if (!link) return;
@@ -177,7 +202,7 @@
 
   function validateAnswers() {
     var missing = [];
-    questions.forEach(function (question) {
+    requiredQuestions.forEach(function (question) {
       var card = document.querySelector('[data-question="' + question.id + '"]');
       var checked = form.querySelector('input[name="' + question.id + '"]:checked');
       if (!card) return;
@@ -193,7 +218,7 @@
     });
 
     if (missing.length) {
-      elements.sendStatus.textContent = 'まだ' + missing.length + '問選んでいない質問があります。回答してから確認へ進んでください。';
+      elements.sendStatus.textContent = 'まだ' + missing.length + '問選んでいない必須の質問があります。回答してから確認へ進んでください。';
       scrollToTarget(missing[0]);
       var firstInput = missing[0].querySelector('input[type="radio"]');
       if (firstInput) window.setTimeout(function () { firstInput.focus({ preventScroll: true }); }, 340);
@@ -215,29 +240,23 @@
 
   function updateProgress() {
     var answers = collectAnswers();
-    var answered = questions.filter(function (question) {
+    var answered = requiredQuestions.filter(function (question) {
       return Boolean(answers[question.id]);
     }).length;
     var percent = total ? Math.round((answered / total) * 100) : 0;
 
-    elements.progressCount.textContent = String(answered);
-    elements.progressRing.style.setProperty('--progress', String(percent));
-    elements.mobileFill.style.width = percent + '%';
-    elements.mobileTrack.setAttribute('aria-valuenow', String(answered));
-    elements.mobileCount.textContent = answered + ' / ' + total;
-    elements.sideCard.classList.toggle('is-complete', answered === total);
+    elements.progressCount.textContent = answered + ' / ' + total;
+    elements.progressFill.style.width = percent + '%';
+    elements.progressTrack.setAttribute('aria-valuenow', String(answered));
+    elements.progress.classList.toggle('is-complete', answered === total);
 
     if (!answered) {
-      elements.progressCaption.textContent = total + 'つの質問に答えてください。';
+      elements.progressCaption.textContent = '必須の質問は' + total + '問です。性別は任意です。';
     } else if (answered < total) {
-      elements.progressCaption.textContent = 'あと' + (total - answered) + '問です。';
+      elements.progressCaption.textContent = 'あと' + (total - answered) + '問です。性別は任意です。';
     } else {
-      elements.progressCaption.textContent = 'すべて回答しました。確認へ進めます。';
+      elements.progressCaption.textContent = '必須の質問はすべて回答しました。確認へ進めます。';
     }
-
-    elements.sideSteps.querySelectorAll('.side-step').forEach(function (step, index) {
-      step.classList.toggle('is-answered', Boolean(answers[questions[index].id]));
-    });
   }
 
   function showConfirm() {
@@ -261,11 +280,12 @@
       var option = question.options.find(function (item) {
         return item.value === answers[question.id];
       });
+      var answer = option ? option.label : (question.required === false ? '未回答（任意）' : '未回答');
       return '<div class="confirm-item">'
         + '<div class="confirm-item-main">'
         + '<span class="confirm-no" aria-hidden="true">' + escapeHtml(question.no) + '</span>'
         + '<div><p class="confirm-question">' + escapeHtml(question.title) + '</p>'
-        + '<p class="confirm-answer">' + escapeHtml(option ? option.label : '未回答') + '</p></div>'
+        + '<p class="confirm-answer' + (option ? '' : ' is-empty') + '">' + escapeHtml(answer) + '</p></div>'
         + '</div>'
         + '<button class="confirm-edit" type="button" data-edit="' + escapeHtml(question.id) + '" aria-label="' + escapeHtml(question.title) + 'の回答を変更">変更</button>'
         + '</div>';
@@ -315,9 +335,9 @@
     }
 
     var answers = collectAnswers();
-    var missing = questions.filter(function (question) { return !answers[question.id]; });
+    var missing = requiredQuestions.filter(function (question) { return !answers[question.id]; });
     if (missing.length) {
-      elements.confirmStatus.textContent = '未回答の質問があります。回答を修正してください。';
+      elements.confirmStatus.textContent = '未回答の必須質問があります。回答を修正してください。';
       return;
     }
 
@@ -326,7 +346,7 @@
       payload[question.id] = answers[question.id];
     });
     payload.comment = elements.comment.value.trim();
-    payload.surveyVersion = String(config.surveyVersion || '2026-11-24');
+    payload.surveyVersion = String(config.surveyVersion || '2026-12-09');
     payload.pageUrl = window.location.href;
     payload.requestId = requestId;
     payload.website = '';
@@ -422,12 +442,11 @@
     form.hidden = true;
     elements.confirmView.hidden = true;
     elements.successView.hidden = false;
-    elements.progressCount.textContent = String(total);
-    elements.progressRing.style.setProperty('--progress', '100');
+    elements.progressCount.textContent = '完了';
+    elements.progressFill.style.width = '100%';
+    elements.progress.classList.add('is-complete');
     elements.progressCaption.textContent = '回答を送信しました。ありがとうございました。';
-    elements.mobileFill.style.width = '100%';
-    elements.mobileCount.textContent = '送信完了';
-    elements.mobileTrack.setAttribute('aria-valuenow', String(total));
+    elements.progressTrack.setAttribute('aria-valuenow', String(total));
     document.title = 'ありがとうございました｜クレープの感想アンケート';
     requestId = createRequestId();
     elements.successView.focus({ preventScroll: true });
@@ -443,7 +462,7 @@
     elements.confirmView.hidden = true;
     elements.successView.hidden = true;
     form.hidden = false;
-    form.querySelectorAll('.question-card').forEach(function (card) {
+    form.querySelectorAll('[data-question]').forEach(function (card) {
       card.classList.remove('is-missing', 'is-editing');
       var error = card.querySelector('.question-error');
       if (error) error.hidden = true;
