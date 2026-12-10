@@ -11,5 +11,5 @@ Thumbs.db
 source-media/
 
 # 先生共有用の生成物（share/README.md の手順で作り直す）
-share/konnyaku-site/
+share/product-jutoku/
 share/*.zip
