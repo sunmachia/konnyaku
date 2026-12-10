@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#fff8ec">
+  <meta name="color-scheme" content="light">
+  <meta name="format-detection" content="telephone=no">
+  <title>こんにゃく液 計算｜ヤツドキクレープ</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e85c43'/%3E%3Cpath d='M18 21h28l-8 25H26z' fill='%23fff8ec'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="calc.css">
+</head>
+<body>
+  <noscript>
+    <p class="noscript">この計算ページを使うには、JavaScriptを有効にしてください。</p>
+  </noscript>
+
+  <main class="calc-shell">
+    <header class="calc-head">
+      <p class="calc-kicker">YATSUDOKI CREPE <span>STAFF TOOL</span></p>
+      <h1>こんにゃく液<br><span>計算</span></h1>
+      <p class="calc-lead">作りたい人数から、こんにゃく粉とお湯の量を計算します。</p>
+    </header>
+
+    <section class="panel servings-panel" aria-labelledby="servings-title">
+      <div class="panel-head">
+        <h2 id="servings-title">何人分作りますか？</h2>
+        <p>1人前 ＝ クレープ1枚（生地90g）</p>
+      </div>
+
+      <div class="stepper">
+        <button type="button" class="step-button" id="minus" aria-label="1人分減らす">−</button>
+        <label class="servings-input">
+          <input id="servings" type="number" inputmode="numeric" min="1" max="99" step="1" value="6" autocomplete="off" aria-labelledby="servings-title">
+          <span>人分</span>
+        </label>
+        <button type="button" class="step-button" id="plus" aria-label="1人分増やす">＋</button>
+      </div>
+
+      <div class="presets" role="group" aria-label="人数のクイック選択">
+        <button type="button" data-servings="1" aria-pressed="false">1</button>
+        <button type="button" data-servings="2" aria-pressed="false">2</button>
+        <button type="button" data-servings="3" aria-pressed="false">3</button>
+        <button type="button" data-servings="4" aria-pressed="false">4</button>
+        <button type="button" data-servings="5" aria-pressed="false">5</button>
+        <button type="button" data-servings="6" aria-pressed="false">6</button>
+        <button type="button" data-servings="7" aria-pressed="false">7</button>
+        <button type="button" data-servings="8" aria-pressed="false">8</button>
+        <button type="button" data-servings="9" aria-pressed="false">9</button>
+        <button type="button" data-servings="10" aria-pressed="false">10</button>
+      </div>
+    </section>
+
+    <section class="panel scale-panel" aria-labelledby="scale-title">
+      <div class="panel-head">
+        <h2 id="scale-title">はかりの単位</h2>
+        <p>使うはかりに合わせてください</p>
+      </div>
+
+      <div class="scale-switch" role="radiogroup" aria-labelledby="scale-title">
+        <input type="radio" name="scale" id="scale-1" value="1" checked>
+        <label for="scale-1"><strong>1g</strong><span>1gきざみ</span></label>
+        <input type="radio" name="scale" id="scale-01" value="0.1">
+        <label for="scale-01"><strong>0.1g</strong><span>0.1gきざみ</span></label>
+      </div>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <h2 class="section-title" id="results-title">必要な量</h2>
+      <div class="result-grid">
+        <article class="result-card result-card--powder">
+          <p class="result-label">こんにゃく粉</p>
+          <p class="result-value"><span id="powder-exact">1.04</span><small>g</small></p>
+        </article>
+        <article class="result-card result-card--water">
+          <p class="result-label">お湯</p>
+          <p class="result-value"><span id="water-exact">25.96</span><small>g</small></p>
+        </article>
+      </div>
+      <p class="result-caption"><span>必要なこんにゃく液 <strong id="liquid-exact">27.0</strong>g</span><span>1人前（生地90g）の5%</span></p>
+    </section>
+
+    <aside class="warning" id="warning" hidden>
+      <p class="warning-title">1gはかりでは測れません</p>
+      <p class="warning-text" id="warning-text"></p>
+      <button type="button" class="warning-button" id="recommend-button">6人分に変更</button>
+    </aside>
+
+    <section class="practical" aria-labelledby="practical-title">
+      <div class="practical-head">
+        <div>
+          <p class="practical-kicker">はかりに合わせた目安</p>
+          <h2 id="practical-title">実際に計量する量</h2>
+        </div>
+        <span class="scale-badge" id="practical-scale">1gはかり</span>
+      </div>
+
+      <div class="practical-grid">
+        <div class="practical-item">
+          <span>こんにゃく粉</span>
+          <strong><span id="powder-practical">1</span><small>g</small></strong>
+        </div>
+        <div class="practical-item">
+          <span>お湯</span>
+          <strong><span id="water-practical">25</span><small>g</small></strong>
+        </div>
+      </div>
+
+      <p class="practical-liquid"><span>できあがるこんにゃく液 <strong id="liquid-practical">26</strong>g</span><span class="practical-servings">約<strong id="servings-practical">5.8</strong>人分</span></p>
+      <p class="practical-note" id="practical-note"></p>
+    </section>
+
+    <details class="calc-details">
+      <summary>計算方法</summary>
+      <div>
+        <p>1人前の生地90gは、粉・水または牛乳を含めた全体量として計算しています。その5%を、こんにゃく液（4.5g）としています。</p>
+        <p>こんにゃく液は、こんにゃく粉8g＋お湯200g＝208gです。</p>
+        <p>1人前のこんにゃく粉は 4.5 × 8 ÷ 208 ≒ 0.173g、お湯は 4.5 × 200 ÷ 208 ≒ 4.327g になります。</p>
+        <p>5%を置き換える場合も追加する場合も、こんにゃく粉とお湯の量は同じです。</p>
+        <p>お湯は1g＝約1mlなので、ml表示の計量カップでも同じ数値で測れます。</p>
+      </div>
+    </details>
+
+    <footer class="calc-foot">
+      <p>こんにゃく液は時間が経つと固まります。作ったら早めに使ってください。</p>
+      <p>このページは店舗スタッフ用です。</p>
+    </footer>
+
+    <p class="sr-only" id="sr-summary" aria-live="polite" aria-atomic="true"></p>
+  </main>
+
+  <script src="calc.js"></script>
+</body>
+</html>
