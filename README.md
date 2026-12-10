@@ -29,6 +29,7 @@ python3 -m http.server 8000 --directory .
 - `survey/survey.js` — 回答画面の描画・入力チェック・確認・GASへの送信
 - `survey/admin/index.html` — 管理者向けの回答レポート（ログイン・グラフ・自由記述・CSV）
 - `survey/admin/admin.js` — 管理画面の認証、集計データ取得、グラフ描画、期間フィルター、自動更新
+- `calc/index.html` — 店舗スタッフ向けのこんにゃく液計算（直リンク専用・noindex）
 - `gas/Code.gs` — 回答保存＋管理集計API（Google Apps Script）
 - `gas/README.md` — GASのデプロイ・パスワード設定・運用の手順
 - `assets/brand.css` — 共通デザイン（シンプルで見やすいポップなブランド表現）
@@ -84,6 +85,7 @@ QRコード → /survey/ で回答
 - **商品情報**: `product/index.html` に、商品名・販売期間・価格・トッピングを反映する。商品名は「もちもちいちごクレープ」で確定
 - **共有用ファイル**: 更新後は `./share/build.sh` で `share/product-jutoku/` とzipを作り直す
 - **アンケート**: 設問は `survey/questions.js` と `gas/Code.gs` の両方を更新する。GASは変更後に新しいバージョンで再デプロイする
+- **こんにゃく液計算**: `calc/calc.js` の `SERVING_BATTER_G`（90g）、`LIQUID_RATIO`（5%）、`POWDER_G` / `WATER_G`（8g / 200g）を変更する。商品ページからはリンクせず、`/calc/` の直リンクで使用する
 - **SNS**: アカウントが決まったら「今後の予定」にリンクを追加する
 - **OGP**: 公開URLが決まったら `og:url` と `og:image` を追加する（現在は画像なし）
 
@@ -92,6 +94,7 @@ QRコード → /survey/ で回答
 - 商品ページの商品写真・仕込み写真・店舗写真は、提供された写真をトリミングし、WebP＋JPEGで書き出しています。元データは容量が大きいため `source-media/`（Git管理外）に置いています。
 - 道案内動画は `IMG_0256.MOV` の前半部分を960×540に圧縮し、音声を外したものです。`IMG_0257.MOV` はファイル末尾の `moov` が欠けており、現状では再生できません。再撮影・再共有されたら `assets/videos/route-2.mp4` として追加し、`product/index.html` のダイアログに2本目を追加してください。
 - 商品ページを学校サーバーへ移すときは、`./share/build.sh` で作った `share/product-jutoku/` をそのまま使えます。zipは `share/product-jutoku.zip` です。
+- 店舗スタッフ向けのこんにゃく液計算は `calc/` です。商品ページやアンケートからはリンクせず、`/calc/` の直リンクで使用します。`robots.txt` と `noindex` で検索対象外にしています。
 - スクロール演出はOSの「視差効果を減らす」設定が有効な場合、自動的に停止します。
 - 商品ページは、デスクトップの十分な高さがある画面で1セクションずつ止まるスクロールになります。小さい画面や「視差効果を減らす」設定では通常のスクロールになります。
 - アンケートの回答には、個人が特定される情報を書かないよう画面上で注意を促しています。自由記述を外部へ共有するときは、内容を確認してください。
