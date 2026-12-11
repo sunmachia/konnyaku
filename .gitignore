@@ -1,6 +1,8 @@
 # 個人情報含む資料は公開しない
 2SS 1班.pdf
 *.pdf
+# QR印刷シートは個人情報を含まないため公開する
+!qr/survey-sheet-a4.pdf
 
 # OS
 .DS_Store
