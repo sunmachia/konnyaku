@@ -21,7 +21,7 @@ https://www.jutoku.ed.jp/high/product-jutoku/
 - 学校に置くのは、通常デザインの商品ページ1ページだけです。
 - 樹徳高校のヘッダー・フッターは付けません。
 - フォルダ名は学校サイトのURLに合わせて `product-jutoku` です。樹徳デザインという意味ではありません。
-- 学校ページの公開確認後に、ポスターQRの `/go/` をこのURLへ切り替えます。公開まではRenderの商品ページ `/product/` へ転送します。
+- ポスターQRの `/go/` は、このURLへ転送します。
 
 ## 先生に共有するファイル
 
@@ -34,7 +34,7 @@ https://www.jutoku.ed.jp/high/product-jutoku/
 ```
 
 ```text
-https://<学校サイトのURL>/high/product-jutoku/
+https://www.jutoku.ed.jp/high/product-jutoku/
 ```
 
 - `share/README.md` に、アップロード方法と更新方法をまとめています
@@ -92,9 +92,8 @@ https://<学校サイトのURL>/high/product-jutoku/
 https://konnyaku-ss.onrender.com/go/
 ```
 
-- 現在は、学校ページが公開されるまでの間、Renderの商品ページ `https://konnyaku-ss.onrender.com/product/` へ転送する
-- 学校ページの公開確認後に、`go/index.html` 内の3か所を `https://www.jutoku.ed.jp/high/product-jutoku/` へ差し替える
-- 切り替えたらRenderへ再デプロイし、`/go/` が学校ページを開くことを確認する
+- 現在は学校ページ `https://www.jutoku.ed.jp/high/product-jutoku/` へ転送する
+- 転送先を変更する場合は、`go/index.html` 内の3か所のURLを差し替えてRenderへ再デプロイする
 - `share/build.sh` は `go/` をコピーしないため、ZIPには含まれない
 
 ## 更新ファイル
@@ -111,7 +110,7 @@ https://konnyaku-ss.onrender.com/go/
 - `share/build.sh` — 学校用フォルダとzipを作り直すスクリプト
 - `share/README.md` — 共有・アップロード手順
 - `share/README-for-teacher.txt` — 先生向け説明書の元ファイル
-- `go/index.html` — ポスターQRの飛び先（公開まではRenderの商品ページへ転送。学校配布ZIPには含めない）
+- `go/index.html` — ポスターQRの飛び先（学校ページへ転送。学校配布ZIPには含めない）
 
 ## 削除したもの
 
