@@ -48,7 +48,7 @@ window.KONNYAKU_SURVEY.questions = [
     no: '03',
     eyebrow: 'TASTE',
     navLabel: '味',
-    title: 'このクレープの味はいかがでしたか？',
+    title: 'クレープの味はいかがでしたか？',
     hint: '味の印象を、ひとつ選んでください。',
     accent: 'berry',
     required: true,
