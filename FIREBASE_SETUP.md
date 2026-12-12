@@ -139,7 +139,7 @@ Spark プランの Firestore は、目安として1日あたり読み取り50,00
 
 ## 9. 運用メモ
 
-- 管理者を増やすとき：Authentication にユーザー追加 → UID を `admins/{UID}` に追加。
+- 管理者を増やすとき：Authentication にユーザー追加 → UID を `admins/{UID}` に追加。`exists()` で認識されない場合は、`firestore.rules` の `isAdmin()` にもUIDを追加して再公開する。
 - 管理者を外すとき：`admins/{UID}` を削除 → Authentication のユーザーを無効化または削除。
 - 回答の全件削除：2027-03-01 以降に管理画面の「全件削除」が表示される。実行前に CSV を保存する。
 - 回答データの自動削除はしない。

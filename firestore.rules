@@ -3,9 +3,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // 管理者の判定。
+    // 確実に動かすため、管理者のUIDを直接許可したうえで、
+    // admins/{UID} に登録されたアカウントも許可する。
     function isAdmin() {
       return request.auth != null
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+        && (
+          request.auth.uid == 'Oaggrh3lt1Mxs1PM1OThTOT4Esl2'
+          // 2人目を追加するときは、下の行の先頭の // を消してUIDを入れる
+          // || request.auth.uid == '2人目のUID'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
     }
 
     // 回答1件の形式を検証する。クライアントから直接作成・再送されるため、
