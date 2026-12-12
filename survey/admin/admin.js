@@ -351,6 +351,9 @@
       renderReport(state.data, Boolean(options.force));
       updateLastUpdated();
       hideReportError();
+      if (state.autoRefresh && !state.listener && !state.demo) {
+        startAutoRefresh();
+      }
     }).catch(function (error) {
       if (seq !== state.requestSeq) return;
       handleReportError(error);
@@ -381,6 +384,7 @@
       hideReportError();
       setLoading(false);
     }, function (error) {
+      state.listener = null;
       setLoading(false);
       handleReportError(error);
     });
@@ -396,7 +400,7 @@
   function handleReportError(error) {
     var code = error && error.code ? String(error.code) : '';
     if (code.indexOf('permission-denied') !== -1) {
-      logout('このアカウントには回答を表示する権限がありません。管理者の許可リストを確認してください。');
+      explainPermissionDenied();
       return;
     }
     var message = code.indexOf('unavailable') !== -1
@@ -404,6 +408,39 @@
       : (error && error.message ? error.message : '回答を読み込めませんでした。');
     showReportError(message);
     if (state.loading) setLoading(false);
+  }
+
+  // 回答の読み取りが拒否されたとき、原因を切り分けて画面に出す。
+  // admins/{UID} は本人のUIDなら読めるので、未登録かルール側かを判定できる。
+  function explainPermissionDenied() {
+    setLoading(false);
+    var uid = state.user && state.user.uid ? String(state.user.uid) : '';
+    if (!uid || !db) {
+      showReportError('このアカウントには回答を表示する権限がありません。管理者の許可リストを確認してください。');
+      return;
+    }
+
+    db.collection('admins').doc(uid).get().then(function (snapshot) {
+      if (snapshot.exists) {
+        showReportError(
+          'ログインはできましたが、回答を読み取れませんでした。'
+          + 'Firestoreのセキュリティルールが最新の内容で公開されているか確認してください。'
+          + '（ログイン中のUID: ' + uid + '）'
+        );
+        return;
+      }
+      showReportError(
+        'このアカウントは管理者の許可リストに未登録です。'
+        + 'Firebase Console → Firestore → admins で、ドキュメントIDが「' + uid + '」のドキュメントを作成してください。'
+        + '作成後に「更新」を押すと再読み込みします。'
+      );
+    }).catch(function () {
+      showReportError(
+        'このアカウントには回答を表示する権限がありません。'
+        + 'Firestoreのルールと admins の設定を確認してください。'
+        + '（ログイン中のUID: ' + uid + '）'
+      );
+    });
   }
 
   function setRange(range) {
