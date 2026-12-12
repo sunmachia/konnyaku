@@ -1,0 +1,79 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // 回答1件の形式を検証する。クライアントから直接作成・再送されるため、
+    // 項目名・型・選択肢・文字数をここで固定する。
+    function validResponse(responseId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'answers',
+          'comment',
+          'surveyVersion',
+          'pageUrl',
+          'requestId',
+          'createdAt'
+        ])
+        && d.requestId == responseId
+        && d.requestId is string
+        && d.requestId.size() >= 20
+        && d.requestId.size() <= 80
+        && d.comment is string
+        && d.comment.size() <= 300
+        && d.surveyVersion is string
+        && d.surveyVersion.size() <= 32
+        && d.pageUrl is string
+        && d.pageUrl.size() <= 500
+        && d.createdAt == request.time
+        && d.answers is map
+        && d.answers.keys().hasOnly([
+          'age',
+          'gender',
+          'taste',
+          'texture',
+          'aroma',
+          'konnyakuTaste',
+          'textureDifference',
+          'eatAgain'
+        ])
+        && d.answers.keys().hasAll([
+          'age',
+          'gender',
+          'taste',
+          'texture',
+          'aroma',
+          'konnyakuTaste',
+          'textureDifference',
+          'eatAgain'
+        ])
+        && d.answers.age in ['under_10', '10s', '20s', '30s', '40s', '50s', '60s_over']
+        && (d.answers.gender == '' || d.answers.gender in ['female', 'male', 'other', 'no_answer'])
+        && d.answers.taste in ['very_tasty', 'tasty', 'neutral', 'not_very_tasty', 'not_tasty']
+        && d.answers.texture in ['very_good', 'good', 'neutral', 'not_very_good', 'not_good']
+        && d.answers.aroma in ['not_at_all', 'hardly', 'slightly', 'noticeable', 'strongly']
+        && d.answers.konnyakuTaste in ['not_at_all', 'hardly', 'slightly', 'noticeable', 'strongly']
+        && d.answers.textureDifference in ['clear', 'slight', 'none', 'hard_to_compare']
+        && d.answers.eatAgain in ['definitely', 'yes', 'maybe', 'not_really', 'no'];
+    }
+
+    match /responses/{responseId} {
+      // 回答者（未ログイン）は新規作成と再送だけ許可する。
+      // 再送は同じrequestId＝同じドキュメントIDになるため、回答は増えない。
+      allow create, update: if validResponse(responseId);
+      allow read, delete: if isAdmin();
+    }
+
+    // 管理者UIDの許可リスト。Consoleから手動で追加・削除する。
+    // クライアントからは自分のUIDのドキュメントだけ読める。
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
