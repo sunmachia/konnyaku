@@ -4,12 +4,24 @@
   var config = window.KONNYAKU_SURVEY_CONFIG || {};
   var surveyMeta = window.KONNYAKU_SURVEY || {};
   var questions = Array.isArray(surveyMeta.questions) ? surveyMeta.questions : [];
-  var endpoint = String(config.gasEndpoint || '').trim();
-  var refreshSeconds = Math.max(10, Number(config.adminAutoRefreshSeconds) || 30);
-  var storageKey = 'konnyaku-survey-admin-key';
+  var firebaseClient = window.KONNYAKU_FIREBASE || null;
+  var hasFirebase = Boolean(firebaseClient && firebaseClient.isConfigured());
+  var auth = null;
+  var db = null;
   var questionById = {};
+
+  if (hasFirebase) {
+    try {
+      auth = firebaseClient.auth();
+      db = firebaseClient.db();
+    } catch (error) {
+      hasFirebase = false;
+    }
+  }
+
   var barQuestionIds = ['age', 'gender', 'taste', 'texture', 'aroma', 'konnyakuTaste', 'textureDifference'];
   var repeatId = 'eatAgain';
+  var bulkDeleteFrom = parseDate(config.bulkDeleteFrom || '2027-03-01T00:00:00+09:00');
 
   var scoreMaps = {
     taste: { very_tasty: 5, tasty: 4, neutral: 3, not_very_tasty: 2, not_tasty: 1 },
@@ -36,6 +48,7 @@
     loginForm: document.getElementById('login-form'),
     loginButton: document.getElementById('login-button'),
     loginError: document.getElementById('login-error'),
+    email: document.getElementById('admin-email'),
     password: document.getElementById('admin-password'),
     togglePassword: document.getElementById('toggle-password'),
     setupNote: document.getElementById('setup-note'),
@@ -52,6 +65,7 @@
     refreshButton: document.getElementById('refresh-button'),
     csvButton: document.getElementById('csv-button'),
     printButton: document.getElementById('print-button'),
+    deleteAllButton: document.getElementById('delete-all-button'),
     autoRefresh: document.getElementById('auto-refresh'),
     lastUpdated: document.getElementById('last-updated'),
     rangeButtons: Array.prototype.slice.call(document.querySelectorAll('[data-range]')),
@@ -60,19 +74,22 @@
 
   var loginIdleHtml = elements.loginButton.innerHTML;
   var state = {
-    key: '',
+    user: null,
     range: 'all',
     demo: false,
+    raw: [],
     data: null,
     demoRaw: null,
     loading: false,
     autoRefresh: true,
-    timer: null,
+    listener: null,
     requestSeq: 0,
     signature: '',
     commentLimit: 20,
+    responseLimit: 50,
     commentQuery: '',
-    toastTimer: null
+    toastTimer: null,
+    loginMessage: ''
   };
 
   init();
@@ -82,63 +99,57 @@
       showLoginError('設問データを読み込めませんでした。questions.js を確認してください。');
     }
 
-    if (!endpoint) {
+    if (!hasFirebase) {
       elements.setupNote.hidden = false;
       elements.demoButton.hidden = false;
       elements.loginButton.disabled = true;
     }
 
     bindEvents();
+    updateBulkDeleteVisibility();
 
     if (new URLSearchParams(window.location.search).get('demo') === '1') {
       openDemo();
       return;
     }
 
-    if (!endpoint) return;
+    if (!hasFirebase) return;
 
-    var stored = readStoredKey();
-    if (stored) {
-      state.key = stored;
-      setLoginBusy(true);
-      fetchReport(stored, state.range).then(function (data) {
-        state.data = data;
-        showDashboard();
-        renderReport(data, true);
-        startAutoRefresh();
-      }).catch(function (error) {
-        handleInitialError(error);
-      }).finally(function () {
-        setLoginBusy(false);
-      });
-    }
+    auth.onAuthStateChanged(function (user) {
+      if (user) {
+        state.user = user;
+        state.demo = false;
+        enterDashboard();
+      } else {
+        state.user = null;
+        leaveDashboard();
+      }
+    });
   }
 
   function bindEvents() {
     elements.loginForm.addEventListener('submit', handleLogin);
-    elements.password.addEventListener('input', function () {
-      if (elements.loginError.textContent) showLoginError('');
+    [elements.email, elements.password].forEach(function (input) {
+      input.addEventListener('input', function () {
+        if (elements.loginError.textContent) showLoginError('');
+      });
     });
     elements.togglePassword.addEventListener('click', togglePassword);
     elements.demoButton.addEventListener('click', openDemo);
-    elements.demoExit.addEventListener('click', function () {
-      logout();
-      showToast('サンプル表示を終了しました。');
-    });
+    elements.demoExit.addEventListener('click', closeDemo);
     elements.logoutButton.addEventListener('click', function () {
       logout();
-      showToast('ログアウトしました。');
     });
     elements.refreshButton.addEventListener('click', function () {
       loadReport({ force: true });
     });
     elements.csvButton.addEventListener('click', downloadCsv);
     elements.printButton.addEventListener('click', function () { window.print(); });
+    elements.deleteAllButton.addEventListener('click', deleteAllResponses);
     elements.autoRefresh.addEventListener('change', function () {
       state.autoRefresh = elements.autoRefresh.checked;
       if (state.autoRefresh) {
         startAutoRefresh();
-        if (!state.demo) loadReport({ silent: true });
       } else {
         stopAutoRefresh();
       }
@@ -149,16 +160,11 @@
         var range = button.getAttribute('data-range');
         if (!range || range === state.range) return;
         setRange(range);
-        loadReport({ force: true });
+        renderCurrentRange();
       });
     });
 
-    elements.reportGrid.addEventListener('click', function (event) {
-      var more = event.target.closest('[data-comments-more]');
-      if (!more) return;
-      state.commentLimit += 20;
-      renderCommentsList();
-    });
+    elements.reportGrid.addEventListener('click', handleReportClick);
 
     elements.reportGrid.addEventListener('input', function (event) {
       if (event.target.id !== 'comment-search') return;
@@ -168,7 +174,7 @@
     });
 
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden || state.demo || !state.key || !state.autoRefresh) return;
+      if (document.hidden || state.demo || !state.user || state.autoRefresh) return;
       if (elements.dashboardView.hidden) return;
       loadReport({ silent: true });
     });
@@ -176,10 +182,16 @@
 
   function handleLogin(event) {
     event.preventDefault();
-    var password = elements.password.value.trim();
+    var email = elements.email.value.trim();
+    var password = elements.password.value;
 
-    if (!endpoint) {
-      showLoginError('送信先が未設定です。survey/config.js の gasEndpoint を設定してください。');
+    if (!hasFirebase) {
+      showLoginError('Firebaseの設定がまだ入っていません。管理者に連絡してください。');
+      return;
+    }
+    if (!email) {
+      showLoginError('メールアドレスを入力してください。');
+      elements.email.focus();
       return;
     }
     if (!password) {
@@ -190,84 +202,139 @@
 
     setLoginBusy(true);
     showLoginError('');
-    fetchReport(password, state.range).then(function (data) {
-      state.key = password;
-      state.demo = false;
-      state.data = data;
-      writeStoredKey(password);
+    auth.signInWithEmailAndPassword(email, password).then(function () {
       elements.password.value = '';
-      showDashboard();
-      renderReport(data, true);
-      startAutoRefresh();
       showToast('ログインしました。');
     }).catch(function (error) {
-      if (error.code === 'unauthorized') {
-        showLoginError('パスワードが違います。もう一度お試しください。');
-        elements.password.focus();
-        elements.password.select();
-      } else {
-        showLoginError(error.message || '管理APIに接続できませんでした。');
-      }
+      showLoginError(authErrorMessage(error));
+      elements.password.focus();
+      elements.password.select();
     }).finally(function () {
       setLoginBusy(false);
     });
   }
 
-  function handleInitialError(error) {
-    if (error.code === 'unauthorized') {
-      clearStoredKey();
-      state.key = '';
-      showLoginError('ログインの有効期限が切れました。もう一度ログインしてください。');
+  function authErrorMessage(error) {
+    var code = error && error.code ? String(error.code) : '';
+    if (code === 'auth/invalid-email') return 'メールアドレスの形式を確認してください。';
+    if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+      return 'メールアドレスまたはパスワードが違います。';
+    }
+    if (code === 'auth/too-many-requests') return 'ログインの試行が多すぎます。時間をおいてお試しください。';
+    if (code === 'auth/network-request-failed') return '通信できませんでした。通信環境を確認してください。';
+    return 'ログインできませんでした。設定を確認してください。';
+  }
+
+  function enterDashboard() {
+    state.demo = false;
+    elements.demoBanner.hidden = true;
+    elements.autoRefresh.disabled = false;
+    elements.csvButton.disabled = false;
+    updateBulkDeleteVisibility();
+    showDashboard();
+    if (state.autoRefresh) {
+      startAutoRefresh();
     } else {
-      showLoginError(error.message || '管理APIに接続できませんでした。');
+      loadReport({ force: true });
     }
   }
 
-  function fetchReport(key, range) {
-    var url = apiUrl('results', key, range);
-    return fetch(url, { cache: 'no-store', redirect: 'follow' }).then(function (response) {
-      if (!response.ok) {
-        throw makeApiError('http', '管理APIからデータを取得できませんでした（HTTP ' + response.status + '）。');
-      }
-      return response.json();
-    }).then(function (payload) {
-      if (!payload || payload.ok !== true) {
-        throw makeApiError(
-          payload && payload.error ? payload.error : 'unknown',
-          payload && payload.message ? payload.message : '集計データを取得できませんでした。'
-        );
-      }
-      return payload.data;
-    }).catch(function (error) {
-      if (error && error.code) throw error;
-      throw makeApiError('network', '管理APIに接続できませんでした。通信環境とGASのデプロイ設定を確認してください。');
-    });
+  function leaveDashboard() {
+    stopAutoRefresh();
+    setLoading(false);
+    state.user = null;
+    state.raw = [];
+    state.data = null;
+    state.signature = '';
+    state.commentQuery = '';
+    state.commentLimit = 20;
+    state.responseLimit = 50;
+    state.requestSeq += 1;
+    elements.reportGrid.innerHTML = '';
+    elements.summaryGrid.innerHTML = '';
+    elements.emptyState.hidden = true;
+    elements.demoBanner.hidden = true;
+    elements.reportSummary.textContent = '回答を読み込んでいます…';
+    elements.lastUpdated.textContent = '最終更新 —';
+    state.autoRefresh = true;
+    elements.autoRefresh.checked = true;
+    elements.autoRefresh.disabled = false;
+    elements.csvButton.disabled = false;
+    hideReportError();
+    showLogin();
+    elements.email.value = '';
+    elements.password.value = '';
+    elements.password.type = 'password';
+    elements.togglePassword.textContent = '表示';
+    elements.togglePassword.setAttribute('aria-pressed', 'false');
+    var message = state.loginMessage;
+    state.loginMessage = '';
+    showLoginError(message || '');
   }
 
-  function apiUrl(action, key, range) {
-    var separator = endpoint.indexOf('?') === -1 ? '?' : '&';
-    return endpoint + separator
-      + 'action=' + encodeURIComponent(action)
-      + '&range=' + encodeURIComponent(range || state.range)
-      + '&key=' + encodeURIComponent(key || state.key)
-      + '&_=' + Date.now();
+  function logout(message) {
+    if (state.demo && hasFirebase) {
+      window.location.href = window.location.pathname;
+      return;
+    }
+    state.loginMessage = message || '';
+    stopAutoRefresh();
+    if (auth && state.user) {
+      auth.signOut().catch(function () {
+        leaveDashboard();
+      });
+      return;
+    }
+    leaveDashboard();
   }
 
-  function makeApiError(code, message) {
-    var error = new Error(message);
-    error.code = code;
-    return error;
+  function openDemo() {
+    stopAutoRefresh();
+    state.demo = true;
+    state.user = null;
+    state.range = 'all';
+    state.commentQuery = '';
+    state.commentLimit = 20;
+    state.responseLimit = 50;
+    setRange('all');
+    state.raw = (state.demoRaw || (state.demoRaw = buildDemoRaw())).map(normalizeRaw);
+    state.data = buildReport(state.raw, 'all');
+    elements.demoBanner.hidden = false;
+    elements.autoRefresh.disabled = true;
+    elements.csvButton.disabled = true;
+    elements.deleteAllButton.hidden = true;
+    elements.loginError.textContent = '';
+    showDashboard();
+    renderReport(state.data, true);
+    updateLastUpdated();
+  }
+
+  function closeDemo() {
+    if (hasFirebase) {
+      window.location.href = window.location.pathname;
+      return;
+    }
+    state.demo = false;
+    state.raw = [];
+    state.data = null;
+    state.demoRaw = null;
+    if (state.user) {
+      enterDashboard();
+    } else {
+      leaveDashboard();
+    }
+    showToast('サンプル表示を終了しました。');
   }
 
   function loadReport(options) {
     options = options || {};
     if (state.demo) {
-      state.data = buildDemoReport(state.range);
+      state.data = buildReport(state.raw, state.range);
       renderReport(state.data, true);
       updateLastUpdated();
       return;
     }
-    if (!state.key) {
+    if (!state.user || !db) {
       showLogin();
       return;
     }
@@ -276,27 +343,186 @@
     setLoading(true);
     hideReportError();
 
-    fetchReport(state.key, state.range).then(function (data) {
+    fetchResponses().then(function (raw) {
       if (seq !== state.requestSeq) return;
-      state.data = data;
+      state.raw = raw;
+      state.data = buildReport(raw, state.range);
       showDashboard();
-      renderReport(data, Boolean(options.force));
+      renderReport(state.data, Boolean(options.force));
       updateLastUpdated();
-      startAutoRefresh();
+      hideReportError();
     }).catch(function (error) {
       if (seq !== state.requestSeq) return;
-      if (error.code === 'unauthorized') {
-        logout('ログインの有効期限が切れました。もう一度ログインしてください。');
-        return;
-      }
-      showReportError(error.message || '集計データを更新できませんでした。');
-      if (!options.silent) showToast(error.message || '更新できませんでした。', true);
+      handleReportError(error);
     }).finally(function () {
       if (seq === state.requestSeq) setLoading(false);
     });
   }
 
+  function fetchResponses() {
+    return db.collection('responses').orderBy('createdAt', 'desc').get().then(function (snapshot) {
+      return snapshot.docs.map(toRawResponse).filter(Boolean);
+    });
+  }
+
+  function startAutoRefresh() {
+    stopAutoRefresh();
+    if (!state.autoRefresh || state.demo || !state.user || !db) return;
+
+    setLoading(true);
+    hideReportError();
+    state.listener = db.collection('responses').orderBy('createdAt', 'desc').onSnapshot(function (snapshot) {
+      if (!state.user) return;
+      state.raw = snapshot.docs.map(toRawResponse).filter(Boolean);
+      state.data = buildReport(state.raw, state.range);
+      showDashboard();
+      renderReport(state.data, true);
+      updateLastUpdated();
+      hideReportError();
+      setLoading(false);
+    }, function (error) {
+      setLoading(false);
+      handleReportError(error);
+    });
+  }
+
+  function stopAutoRefresh() {
+    if (state.listener) {
+      state.listener();
+      state.listener = null;
+    }
+  }
+
+  function handleReportError(error) {
+    var code = error && error.code ? String(error.code) : '';
+    if (code.indexOf('permission-denied') !== -1) {
+      logout('このアカウントには回答を表示する権限がありません。管理者の許可リストを確認してください。');
+      return;
+    }
+    var message = code.indexOf('unavailable') !== -1
+      ? '通信できませんでした。通信環境を確認して、もう一度お試しください。'
+      : (error && error.message ? error.message : '回答を読み込めませんでした。');
+    showReportError(message);
+    if (state.loading) setLoading(false);
+  }
+
+  function setRange(range) {
+    state.range = range;
+    elements.rangeButtons.forEach(function (button) {
+      var active = button.getAttribute('data-range') === range;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function renderCurrentRange() {
+    if (state.demo || state.data) {
+      state.data = buildReport(state.raw, state.range);
+      renderReport(state.data, true);
+      return;
+    }
+    loadReport({ force: true });
+  }
+
+  function handleReportClick(event) {
+    var deleteButton = event.target.closest('[data-delete-response]');
+    if (deleteButton) {
+      deleteResponse(deleteButton.getAttribute('data-delete-response'));
+      return;
+    }
+
+    var responsesMore = event.target.closest('[data-responses-more]');
+    if (responsesMore) {
+      state.responseLimit += 50;
+      renderReport(state.data, true);
+      return;
+    }
+
+    var commentsMore = event.target.closest('[data-comments-more]');
+    if (commentsMore) {
+      state.commentLimit += 20;
+      renderCommentsList();
+    }
+  }
+
+  function deleteResponse(id) {
+    if (!id) return;
+    if (state.demo) {
+      showToast('サンプル表示では削除できません。', true);
+      return;
+    }
+
+    var item = state.raw.find(function (response) { return response.id === id; });
+    var label = item ? formatCommentDate(item.receivedAt) + 'の回答' : 'この回答';
+    if (!window.confirm(label + 'を削除します。元に戻せません。よろしいですか？')) return;
+
+    db.collection('responses').doc(id).delete().then(function () {
+      state.raw = state.raw.filter(function (response) { return response.id !== id; });
+      state.data = buildReport(state.raw, state.range);
+      renderReport(state.data, true);
+      updateLastUpdated();
+      showToast('回答を1件削除しました。');
+    }).catch(function (error) {
+      handleReportError(error);
+      showToast('回答を削除できませんでした。', true);
+    });
+  }
+
+  function deleteAllResponses() {
+    if (state.demo) {
+      showToast('サンプル表示では削除できません。', true);
+      return;
+    }
+    if (!isBulkDeleteEnabled()) {
+      showToast('全件削除は2027年3月1日から利用できます。', true);
+      return;
+    }
+    if (!window.confirm('すべての回答を削除します。元に戻せません。CSVを保存しましたか？')) return;
+    if (!window.confirm('本当にすべての回答を削除します。よろしいですか？')) return;
+
+    elements.deleteAllButton.disabled = true;
+    showToast('回答を削除しています…');
+    db.collection('responses').get().then(function (snapshot) {
+      var docs = snapshot.docs;
+      var chunks = [];
+      for (var index = 0; index < docs.length; index += 400) {
+        chunks.push(docs.slice(index, index + 400));
+      }
+      return chunks.reduce(function (promise, chunk) {
+        return promise.then(function () {
+          var batch = db.batch();
+          chunk.forEach(function (doc) { batch.delete(doc.ref); });
+          return batch.commit();
+        });
+      }, Promise.resolve()).then(function () {
+        return docs.length;
+      });
+    }).then(function (count) {
+      if (!state.autoRefresh) {
+        state.raw = [];
+        state.data = buildReport([], state.range);
+        renderReport(state.data, true);
+        updateLastUpdated();
+      }
+      showToast(count + '件の回答を削除しました。');
+    }).catch(function (error) {
+      handleReportError(error);
+      showToast('回答を削除できませんでした。', true);
+    }).finally(function () {
+      elements.deleteAllButton.disabled = false;
+    });
+  }
+
+  function isBulkDeleteEnabled() {
+    return !isNaN(bulkDeleteFrom.getTime()) && new Date() >= bulkDeleteFrom;
+  }
+
+  function updateBulkDeleteVisibility() {
+    elements.deleteAllButton.hidden = !isBulkDeleteEnabled();
+  }
+
   function renderReport(data, force) {
+    if (!data) return;
     var signature = [
       data.period && data.period.range,
       data.total,
@@ -345,6 +571,7 @@
       if (questionById[id]) cards.push(renderQuestionCard(questionById[id], data));
     });
     cards.push(renderCommentsCard(data));
+    cards.push(renderResponsesCard(data));
     elements.reportGrid.innerHTML = cards.join('');
     renderCommentsList();
 
@@ -484,6 +711,34 @@
       + '</article>';
   }
 
+  function renderResponsesCard(data) {
+    var responses = filterRaw(state.raw, state.range);
+    var visible = responses.slice(0, state.responseLimit);
+    var rows = visible.map(function (item) {
+      var age = answerLabel(questionById.age, item.answers.age) || '未回答';
+      var taste = answerLabel(questionById.taste, item.answers.taste) || '未回答';
+      var comment = item.comment ? shorten(item.comment, 70) : 'コメントなし';
+      return '<div class="response-item">'
+        + '<time datetime="' + escapeHtml(item.receivedAt) + '">' + escapeHtml(formatCommentDate(item.receivedAt)) + '</time>'
+        + '<div class="response-body">'
+        + '<p class="response-meta">' + escapeHtml(age) + ' ・ ' + escapeHtml(taste) + '</p>'
+        + '<p class="response-comment">' + escapeHtml(comment) + '</p>'
+        + '</div>'
+        + (state.demo ? '' : '<button class="response-delete" type="button" data-delete-response="' + escapeHtml(item.id) + '">削除</button>')
+        + '</div>';
+    }).join('');
+
+    return '<article class="chart-card chart-card--wide responses-card" id="responses-card">'
+      + '<header class="chart-head"><div><p class="chart-kicker">RESPONSES</p><h3>回答一覧</h3></div>'
+      + '<span class="chart-total">' + formatNumber(responses.length) + '件</span></header>'
+      + '<p class="responses-note">試験回答や誤送信を1件ずつ削除できます。' + (state.demo ? 'サンプル表示では削除できません。' : '') + '</p>'
+      + '<div class="response-list">' + (rows || '<p class="comments-empty">この期間の回答はありません。</p>') + '</div>'
+      + (responses.length > state.responseLimit
+        ? '<button class="comments-more" type="button" data-responses-more>もっと見る（残り' + formatNumber(responses.length - state.responseLimit) + '件）</button>'
+        : '')
+      + '</article>';
+  }
+
   function renderCommentsList() {
     var list = document.getElementById('comment-list');
     if (!list || !state.data) return;
@@ -532,15 +787,6 @@
     }, 0);
   }
 
-  function setRange(range) {
-    state.range = range;
-    elements.rangeButtons.forEach(function (button) {
-      var active = button.getAttribute('data-range') === range;
-      button.classList.toggle('is-active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-  }
-
   function showLogin() {
     elements.loginView.hidden = false;
     elements.dashboardView.hidden = true;
@@ -556,57 +802,10 @@
     document.title = '回答レポート｜アンケート管理';
   }
 
-  function logout(message) {
-    stopAutoRefresh();
-    state.requestSeq += 1;
-    clearStoredKey();
-    state.key = '';
-    state.demo = false;
-    state.data = null;
-    state.signature = '';
-    state.commentQuery = '';
-    state.commentLimit = 20;
-    state.autoRefresh = true;
-    elements.autoRefresh.checked = true;
-    elements.autoRefresh.disabled = false;
-    elements.csvButton.disabled = false;
-    elements.reportGrid.innerHTML = '';
-    elements.summaryGrid.innerHTML = '';
-    elements.emptyState.hidden = true;
-    elements.demoBanner.hidden = true;
-    elements.reportSummary.textContent = '回答を読み込んでいます…';
-    elements.lastUpdated.textContent = '最終更新 —';
-    hideReportError();
-    showLogin();
-    elements.password.value = '';
-    elements.password.type = 'password';
-    elements.togglePassword.textContent = '表示';
-    elements.togglePassword.setAttribute('aria-pressed', 'false');
-    if (message) showLoginError(message);
-    else showLoginError('');
-  }
-
-  function openDemo() {
-    state.demo = true;
-    state.key = '';
-    state.range = 'all';
-    state.commentQuery = '';
-    state.commentLimit = 20;
-    setRange('all');
-    state.data = buildDemoReport('all');
-    elements.demoBanner.hidden = false;
-    elements.autoRefresh.disabled = true;
-    elements.csvButton.disabled = true;
-    elements.loginError.textContent = '';
-    showDashboard();
-    renderReport(state.data, true);
-    updateLastUpdated();
-    stopAutoRefresh();
-  }
-
   function setLoginBusy(busy) {
-    elements.loginButton.disabled = busy || !endpoint;
+    elements.loginButton.disabled = busy || !hasFirebase;
     elements.loginButton.innerHTML = busy ? '確認中…' : loginIdleHtml;
+    elements.email.disabled = busy;
     elements.password.disabled = busy;
   }
 
@@ -648,62 +847,68 @@
     }).format(now);
   }
 
-  function startAutoRefresh() {
-    stopAutoRefresh();
-    if (!state.autoRefresh || state.demo) return;
-    state.timer = window.setInterval(function () {
-      if (document.hidden || elements.dashboardView.hidden) return;
-      if (isEditing()) return;
-      loadReport({ silent: true });
-    }, refreshSeconds * 1000);
-  }
-
-  function stopAutoRefresh() {
-    if (state.timer) {
-      window.clearInterval(state.timer);
-      state.timer = null;
-    }
-  }
-
-  function isEditing() {
-    var active = document.activeElement;
-    return !!active && active.id === 'comment-search';
-  }
-
   function downloadCsv() {
     if (state.demo) {
       showToast('サンプル表示ではCSVを利用できません。', true);
       return;
     }
-    if (!state.key) {
+    if (!state.user) {
       showToast('ログインしてからCSVをダウンロードしてください。', true);
       return;
     }
 
-    elements.csvButton.disabled = true;
-    fetch(apiUrl('csv'), { cache: 'no-store', redirect: 'follow' }).then(function (response) {
-      if (!response.ok) throw new Error('CSVを取得できませんでした（HTTP ' + response.status + '）。');
-      return response.text();
-    }).then(function (text) {
-      if (text.trim().charAt(0) === '{') {
-        var payload = JSON.parse(text);
-        throw new Error(payload && payload.message ? payload.message : 'CSVを取得できませんでした。');
-      }
-      var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
-      var url = window.URL.createObjectURL(blob);
-      var link = document.createElement('a');
-      link.href = url;
-      link.download = 'konnyaku-survey-' + todayKey() + '.csv';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(function () { window.URL.revokeObjectURL(url); }, 1500);
-      showToast('CSVをダウンロードしました。');
-    }).catch(function (error) {
-      showToast(error.message || 'CSVをダウンロードできませんでした。', true);
-    }).finally(function () {
-      elements.csvButton.disabled = state.demo;
+    var responses = filterRaw(state.raw, state.range);
+    if (!responses.length) {
+      showToast('CSVに出力する回答がありません。', true);
+      return;
+    }
+
+    var csv = buildCsv(responses);
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    var url = window.URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'konnyaku-survey-' + todayKey() + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { window.URL.revokeObjectURL(url); }, 1500);
+    showToast('CSVをダウンロードしました。');
+  }
+
+  function buildCsv(responses) {
+    var header = ['受信日時', '回答ID']
+      .concat(questions.map(function (question) { return question.navLabel || question.title; }))
+      .concat(['ひとこと', 'アンケート版', 'ページURL']);
+    var lines = [header.map(csvCell).join(',')];
+
+    responses.forEach(function (response) {
+      var row = [formatCsvDate(response.receivedAt), response.id];
+      questions.forEach(function (question) {
+        row.push(answerLabel(question, response.answers[question.id]));
+      });
+      row.push(response.comment, response.surveyVersion, response.pageUrl);
+      lines.push(row.map(csvCell).join(','));
     });
+
+    return lines.join('\r\n');
+  }
+
+  function csvCell(value) {
+    var text = String(value == null ? '' : value);
+    if (/^[=+\-@\t\r]/.test(text)) {
+      text = "'" + text;
+    }
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
+  function answerLabel(question, value) {
+    if (!question) return value || '';
+    var label = value;
+    question.options.forEach(function (option) {
+      if (option.value === value) label = option.label;
+    });
+    return label || '';
   }
 
   function showToast(message, isError) {
@@ -716,33 +921,54 @@
     }, 4200);
   }
 
-  function readStoredKey() {
-    try {
-      return window.sessionStorage.getItem(storageKey) || '';
-    } catch (error) {
-      return '';
+  function toRawResponse(doc) {
+    var data = doc.data() || {};
+    var date = toDate(data.createdAt);
+    if (!date) return null;
+    return {
+      id: doc.id,
+      responseId: doc.id,
+      date: date,
+      dateKey: dateKeyJst(date),
+      receivedAt: date.toISOString(),
+      answers: data.answers || {},
+      comment: String(data.comment || ''),
+      surveyVersion: String(data.surveyVersion || ''),
+      pageUrl: String(data.pageUrl || '')
+    };
+  }
+
+  function normalizeRaw(item, index) {
+    var date = toDate(item.date) || toDate(item.receivedAt);
+    if (!date) date = new Date();
+    return {
+      id: item.id || item.responseId || ('demo-' + index),
+      responseId: item.responseId || item.id || ('demo-' + index),
+      date: date,
+      dateKey: item.dateKey || dateKeyJst(date),
+      receivedAt: item.receivedAt || date.toISOString(),
+      answers: item.answers || {},
+      comment: String(item.comment || ''),
+      surveyVersion: String(item.surveyVersion || ''),
+      pageUrl: String(item.pageUrl || '')
+    };
+  }
+
+  function toDate(value) {
+    if (!value) return null;
+    if (value instanceof Date) return isNaN(value.getTime()) ? null : value;
+    if (typeof value.toDate === 'function') {
+      var converted = value.toDate();
+      return converted instanceof Date && !isNaN(converted.getTime()) ? converted : null;
     }
+    var date = new Date(value);
+    return isNaN(date.getTime()) ? null : date;
   }
 
-  function writeStoredKey(key) {
-    try {
-      window.sessionStorage.setItem(storageKey, key);
-    } catch (error) { /* noop */ }
-  }
-
-  function clearStoredKey() {
-    try {
-      window.sessionStorage.removeItem(storageKey);
-    } catch (error) { /* noop */ }
-  }
-
-  function buildDemoReport(range) {
-    var raw = state.demoRaw || (state.demoRaw = buildDemoRaw());
-    var fromKey = rangeStartKey(range);
+  function buildReport(raw, range) {
+    var all = raw.map(normalizeRaw);
+    var filtered = filterRaw(all, range);
     var today = todayKey();
-    var filtered = raw.filter(function (item) {
-      return !fromKey || dateKeyJst(new Date(item.receivedAt)) >= fromKey;
-    });
     var counts = {};
     var questionTotals = {};
     var comments = [];
@@ -751,28 +977,23 @@
     questions.forEach(function (question) {
       counts[question.id] = {};
       question.options.forEach(function (option) { counts[question.id][option.value] = 0; });
+      questionTotals[question.id] = 0;
     });
 
     filtered.forEach(function (item) {
       questions.forEach(function (question) {
         var value = item.answers[question.id];
-        if (value && counts[question.id][value] != null) counts[question.id][value] += 1;
+        if (value && counts[question.id][value] != null) {
+          counts[question.id][value] += 1;
+          questionTotals[question.id] += 1;
+        }
       });
       if (item.comment) comments.push({ at: item.receivedAt, comment: item.comment });
     });
 
-    raw.forEach(function (item) {
-      var day = dateKeyJst(new Date(item.receivedAt));
-      dailyMap[day] = (dailyMap[day] || 0) + 1;
+    all.forEach(function (item) {
+      dailyMap[item.dateKey] = (dailyMap[item.dateKey] || 0) + 1;
     });
-
-    questions.forEach(function (question) {
-      questionTotals[question.id] = question.options.reduce(function (sum, option) {
-        return sum + counts[question.id][option.value];
-      }, 0);
-    });
-
-    comments.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
 
     var averages = {};
     Object.keys(scoreMaps).forEach(function (id) {
@@ -784,6 +1005,8 @@
       ? ((counts[repeatId].definitely + counts[repeatId].yes) / repeatTotal) * 100
       : null;
 
+    comments.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+
     var daily = [];
     for (var offset = 13; offset >= 0; offset -= 1) {
       var day = dateKeyJst(new Date(Date.now() - offset * 86400000));
@@ -791,14 +1014,14 @@
     }
     var dailyTotal = daily.reduce(function (sum, item) { return sum + item.count; }, 0);
 
-    var sorted = filtered.slice().sort(function (a, b) { return new Date(a.receivedAt) - new Date(b.receivedAt); });
+    var sorted = filtered.slice().sort(function (a, b) { return a.date - b.date; });
 
     return {
       generatedAt: new Date().toISOString(),
-      period: { range: range, label: periodLabels[range] || periodLabels.all, from: fromKey },
+      period: { range: range, label: periodLabels[range] || periodLabels.all, from: rangeStartKey(range) },
       total: filtered.length,
-      allTotal: raw.length,
-      today: raw.filter(function (item) { return dateKeyJst(new Date(item.receivedAt)) === today; }).length,
+      allTotal: all.length,
+      today: all.filter(function (item) { return item.dateKey === today; }).length,
       commentCount: comments.length,
       firstResponseAt: sorted.length ? sorted[0].receivedAt : null,
       lastResponseAt: sorted.length ? sorted[sorted.length - 1].receivedAt : null,
@@ -808,8 +1031,16 @@
       questions: counts,
       daily: daily,
       dailyTotal: dailyTotal,
-      comments: comments
+      comments: comments.slice(0, 500)
     };
+  }
+
+  function filterRaw(raw, range) {
+    var fromKey = rangeStartKey(range);
+    if (!fromKey) return raw.slice();
+    return raw.filter(function (item) {
+      return normalizeRaw(item).dateKey >= fromKey;
+    });
   }
 
   function buildDemoRaw() {
@@ -910,6 +1141,24 @@
     return values.year + '-' + values.month + '-' + values.day;
   }
 
+  function formatCsvDate(value) {
+    var date = toDate(value);
+    if (!date) return '';
+    var parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Tokyo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23'
+    }).formatToParts(date);
+    var values = {};
+    parts.forEach(function (part) { values[part.type] = part.value; });
+    return values.year + '/' + values.month + '/' + values.day + ' ' + values.hour + ':' + values.minute + ':' + values.second;
+  }
+
   function formatShortDate(value) {
     if (!value) return '';
     var parts = String(value).split('-');
@@ -917,9 +1166,8 @@
   }
 
   function formatCommentDate(value) {
-    if (!value) return '';
-    var date = new Date(value);
-    if (isNaN(date.getTime())) return '';
+    var date = toDate(value);
+    if (!date) return '';
     return new Intl.DateTimeFormat('ja-JP', {
       timeZone: 'Asia/Tokyo',
       month: 'numeric',
@@ -927,6 +1175,16 @@
       hour: '2-digit',
       minute: '2-digit'
     }).format(date);
+  }
+
+  function shorten(value, max) {
+    var text = String(value || '');
+    return text.length > max ? text.slice(0, max) + '…' : text;
+  }
+
+  function parseDate(value) {
+    var date = new Date(value);
+    return isNaN(date.getTime()) ? new Date(NaN) : date;
   }
 
   function formatNumber(value) {

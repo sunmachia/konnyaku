@@ -1,5 +1,8 @@
 # アンケートAPI（Google Apps Script）
 
+> 2026-12-12以降、アンケートの保存先はFirebase（Cloud Firestore）へ移行しました。
+> このGASは切り戻し用に残しています。通常の設定・運用は `FIREBASE_SETUP.md` を参照してください。
+
 `survey/` の回答をGoogleスプレッドシートへ保存し、`survey/admin/` に集計結果を返すGASです。
 
 ## しくみ

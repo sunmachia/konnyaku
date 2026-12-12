@@ -101,6 +101,8 @@
             <p class="survey-progress-caption" id="progress-caption">必須の質問は7問です。性別は任意です。</p>
           </div>
 
+          <p class="preview-note" id="repeat-note" role="status" hidden></p>
+
           <form id="survey-form" novalidate>
             <div id="form-start" class="form-start-anchor"></div>
             <div id="profile-list"></div>
@@ -120,7 +122,7 @@
               <div class="comment-bottom"><span>名前など個人情報は書かないでください</span><span><span id="comment-count">0</span> / 300</span></div>
             </section>
 
-            <div class="privacy-note"><span class="privacy-mark" aria-hidden="true"></span><span>お名前や連絡先の入力は不要です。回答は商品づくりの参考に使用します。自由記述にも個人情報を書かないようお願いします。</span></div>
+            <div class="privacy-note"><span class="privacy-mark" aria-hidden="true"></span><span>お名前や連絡先の入力は不要です。回答は商品づくりの参考に使用します。自由記述にも個人情報を書かないようお願いします。<a href="../privacy/">プライバシーポリシー</a></span></div>
             <p class="preview-note" id="preview-note" hidden><strong>プレビュー表示です。</strong>送信先がまだ設定されていないため、回答は保存されません。</p>
             <button class="button button--berry survey-submit" type="submit" id="submit-button">回答を確認する <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
             <p class="send-status" id="send-status" role="status" aria-live="polite"></p>
@@ -166,7 +168,7 @@
     <div class="wrap">
       <div class="footer-row">
         <a class="brand" href="../"><img class="brand-stamp" src="../assets/project-emblem.png" alt="" aria-hidden="true"><span class="brand-copy"><span class="brand-name">群馬こんにゃくプロジェクト</span><span class="brand-sub">樹徳高等学校 2SS1班</span></span></a>
-        <nav class="footer-nav" aria-label="フッターナビゲーション"><a href="../">プロジェクト</a><a href="../product/">クレープ紹介</a><a href="#top">ページ上部へ ↑</a></nav>
+        <nav class="footer-nav" aria-label="フッターナビゲーション"><a href="../">プロジェクト</a><a href="../product/">クレープ紹介</a><a href="../privacy/">プライバシーポリシー</a><a href="#top">ページ上部へ ↑</a></nav>
       </div>
       <p class="survey-footer-note">このアンケートは、樹徳高等学校2SS1班とヤツドキクレープの取り組みの一環です。回答は商品づくりの参考にだけ使用します。</p>
       <div class="footer-note"><span>© 2026 樹徳高等学校 2SS1班</span><span>ご協力ありがとうございます！</span></div>
@@ -175,8 +177,11 @@
 
   <iframe class="survey-target" id="survey-target" name="survey-target" title="回答送信" tabindex="-1" aria-hidden="true"></iframe>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
   <script src="config.js"></script>
   <script src="questions.js"></script>
+  <script src="firebase.js" defer></script>
   <script src="survey.js" defer></script>
   <script src="../assets/brand.js" defer></script>
 </body>

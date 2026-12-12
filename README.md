@@ -24,11 +24,15 @@ python3 -m http.server 8000 --directory .
 - `index.html` — プロジェクト紹介サイト
 - `product/index.html` — 商品ページ（Render公開用。学校用は `share/build.sh` で生成）
 - `survey/index.html` — クレープの感想アンケート（回答・確認・送信完了）
-- `survey/config.js` — アンケートの送信先（GASのURL）と自動更新間隔
+- `survey/config.js` — Firebaseの設定、再回答の制限時間、全件削除の開始日
+- `survey/firebase.js` — Firebaseの初期化をまとめるヘルパー
 - `survey/questions.js` — 回答画面と管理画面で共有する設問定義
-- `survey/survey.js` — 回答画面の描画・入力チェック・確認・GASへの送信
-- `survey/admin/index.html` — 管理者向けの回答レポート（ログイン・グラフ・自由記述・CSV）
-- `survey/admin/admin.js` — 管理画面の認証、集計データ取得、グラフ描画、期間フィルター、自動更新
+- `survey/survey.js` — 回答画面の描画・入力チェック・確認・Firestoreへの送信
+- `survey/admin/index.html` — 管理者向けの回答レポート（ログイン・グラフ・自由記述・CSV・回答一覧）
+- `survey/admin/admin.js` — 管理画面の認証、Firestoreの購読、グラフ描画、期間フィルター、削除
+- `firestore.rules` — Firestoreのセキュリティルール
+- `firebase.json` — Firestoreルールをデプロイするための設定
+- `FIREBASE_SETUP.md` — Firebaseプロジェクトの作成から公開までの手順
 - `calc/index.html` — 店舗スタッフ向けのこんにゃく液計算（直リンク専用・noindex）
 - `gas/Code.gs` — 回答保存＋管理集計API（Google Apps Script）
 - `gas/README.md` — GASのデプロイ・パスワード設定・運用の手順
@@ -55,28 +59,29 @@ python3 -m http.server 8000 --directory .
 ```text
 QRコード → /survey/ で回答
         → 確認画面
-        → GASへ送信（隠しiframe）
-        → Googleスプレッドシートに保存
+        → ブラウザからFirestoreへ直接保存
         → /survey/admin/ で集計を確認
 ```
 
 - 回答は全8問（うち性別は任意）＋任意の自由記述。所要時間は約2分で、氏名や連絡先は入力しません。
 - 店舗・商品ごとのリンク分岐はせず、回答用URLは `/survey/` の1つだけです。
-- 回答はGAS（Google Apps Script）経由でGoogleスプレッドシートに保存します。
-- 管理画面 `/survey/admin/` はパスワードで保護されています。集計結果は一般公開しません。
-- 管理画面では、期間フィルター（すべて・今日・7日・30日）、味の平均、また食べたい割合、設問別グラフ、日別推移、自由記述の検索、CSVダウンロードを利用できます。30秒ごとの自動更新にも対応しています。
-- GASのURLは `survey/config.js` の `gasEndpoint` で管理します。未設定の場合は回答画面にプレビュー表示の案内が出て、管理画面はサンプルデータで表示を確認できます。
+- 回答はブラウザから Cloud Firestore に直接保存します。GASの応答を待たないため、送信完了までの待ち時間を短くできます。
+- 管理画面 `/survey/admin/` は Firebase Authentication（メール／パスワード）で保護されています。集計結果は一般公開しません。
+- 管理画面では、期間フィルター（すべて・今日・7日・30日）、味の平均、また食べたい割合、設問別グラフ、日別推移、自由記述の検索、CSVダウンロード、回答1件ずつの削除を利用できます。リアルタイム更新にも対応しています。
+- 全件削除ボタンは 2027-03-01 以降に表示されます。CSVを保存してから実行してください。
+- Firebaseの設定が空のときは、移行前のGAS（`gasEndpoint`）へ送信します。設定手順は `FIREBASE_SETUP.md` を参照してください。
 
 ### 初回設定
 
-1. `gas/README.md` の手順に沿って、スプレッドシートとGASを準備する
-2. GASのエディタで `setup` と `setAdminPassword('パスワード')` を実行する
-3. ウェブアプリをデプロイし、URLを `survey/config.js` の `gasEndpoint` に貼り付ける
-4. `/survey/` からテスト回答を送信し、スプレッドシートと `/survey/admin/` で確認する
+1. `FIREBASE_SETUP.md` の手順に沿って、Firebaseプロジェクト・Firestore・Authenticationを準備する
+2. Webアプリの設定値を `survey/config.js` の `firebase` に貼り付ける
+3. `firestore.rules` をFirebaseに反映する
+4. `admins/{UID}` に管理者2人のUIDを登録する
+5. `/survey/` からテスト回答を送信し、Firestoreと `/survey/admin/` で確認する
 
 ### 設問を変更するとき
 
-`survey/questions.js` と `gas/Code.gs` の `QUESTIONS` は同じID・選択肢にしてください。片方だけ変更すると、保存や集計が正しく行えません。スプレッドシートの見出しも変わるため、既存の回答がある場合は新しいシートで運用するか、データを退避してから切り替えてください。
+`survey/questions.js`、`gas/Code.gs` の `QUESTIONS`、`firestore.rules` の選択肢リストを同じID・値にしてください。どれか1つだけ変更すると、保存や集計が正しく行えません。既存の回答がある場合は、データを退避してから切り替えてください。
 
 ## 更新するとき
 
@@ -84,7 +89,7 @@ QRコード → /survey/ で回答
 - **フェーズ**: 商品ページとプロジェクト紹介ページの表記を揃えて更新する
 - **商品情報**: `product/index.html` に、商品名・販売期間・価格・トッピングを反映する。商品名は「もちもちいちごクレープ」で確定
 - **共有用ファイル**: 更新後は `./share/build.sh` で `share/product-jutoku/` とzipを作り直す
-- **アンケート**: 設問は `survey/questions.js` と `gas/Code.gs` の両方を更新する。GASは変更後に新しいバージョンで再デプロイする
+- **アンケート**: 設問は `survey/questions.js`、`gas/Code.gs`、`firestore.rules` を更新する。Firebaseのルールは `firebase deploy --only firestore:rules` で反映する
 - **こんにゃく液計算**: `calc/calc.js` の `SERVING_BATTER_G`（90g）、`LIQUID_RATIO`（5%）、`POWDER_G` / `WATER_G`（8g / 200g）を変更する。商品ページからはリンクせず、`/calc/` の直リンクで使用する
 - **SNS**: アカウントが決まったら「今後の予定」にリンクを追加する
 - **OGP**: 公開URLが決まったら `og:url` と `og:image` を追加する（現在は画像なし）
