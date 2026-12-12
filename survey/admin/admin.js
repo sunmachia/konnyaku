@@ -83,6 +83,7 @@
     loading: false,
     autoRefresh: true,
     listener: null,
+    listenerFailed: false,
     requestSeq: 0,
     signature: '',
     commentLimit: 20,
@@ -351,7 +352,7 @@
       renderReport(state.data, Boolean(options.force));
       updateLastUpdated();
       hideReportError();
-      if (state.autoRefresh && !state.listener && !state.demo) {
+      if (state.autoRefresh && (state.listenerFailed || !state.listener) && !state.demo) {
         startAutoRefresh();
       }
     }).catch(function (error) {
@@ -374,8 +375,10 @@
 
     setLoading(true);
     hideReportError();
+    state.listenerFailed = false;
     state.listener = db.collection('responses').orderBy('createdAt', 'desc').onSnapshot(function (snapshot) {
       if (!state.user) return;
+      state.listenerFailed = false;
       state.raw = snapshot.docs.map(toRawResponse).filter(Boolean);
       state.data = buildReport(state.raw, state.range);
       showDashboard();
@@ -384,6 +387,7 @@
       hideReportError();
       setLoading(false);
     }, function (error) {
+      state.listenerFailed = true;
       state.listener = null;
       setLoading(false);
       handleReportError(error);
@@ -395,6 +399,7 @@
       state.listener();
       state.listener = null;
     }
+    state.listenerFailed = false;
   }
 
   function handleReportError(error) {
@@ -415,8 +420,12 @@
   function explainPermissionDenied() {
     setLoading(false);
     var uid = state.user && state.user.uid ? String(state.user.uid) : '';
+    var projectId = (config.firebase && config.firebase.projectId) ? String(config.firebase.projectId) : '';
+    var context = '（ログイン中のUID: ' + (uid || '不明')
+      + (projectId ? ' / 接続先プロジェクト: ' + projectId : '') + '）';
+
     if (!uid || !db) {
-      showReportError('このアカウントには回答を表示する権限がありません。管理者の許可リストを確認してください。');
+      showReportError('このアカウントには回答を表示する権限がありません。管理者の許可リストを確認してください。' + context);
       return;
     }
 
@@ -424,8 +433,10 @@
       if (snapshot.exists) {
         showReportError(
           'ログインはできましたが、回答を読み取れませんでした。'
-          + 'Firestoreのセキュリティルールが最新の内容で公開されているか確認してください。'
-          + '（ログイン中のUID: ' + uid + '）'
+          + 'Firestore Console の「ルール」タブで、firestore-rules.txt の内容が'
+          + '「公開済み」になっているか確認してください。'
+          + '別プロジェクトのルールを編集していないかも確認してください。'
+          + context
         );
         return;
       }
@@ -433,12 +444,13 @@
         'このアカウントは管理者の許可リストに未登録です。'
         + 'Firebase Console → Firestore → admins で、ドキュメントIDが「' + uid + '」のドキュメントを作成してください。'
         + '作成後に「更新」を押すと再読み込みします。'
+        + context
       );
     }).catch(function () {
       showReportError(
         'このアカウントには回答を表示する権限がありません。'
         + 'Firestoreのルールと admins の設定を確認してください。'
-        + '（ログイン中のUID: ' + uid + '）'
+        + context
       );
     });
   }
