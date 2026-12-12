@@ -90,7 +90,7 @@ QRコード → /survey/ で回答
 - **商品情報**: `product/index.html` に、商品名・販売期間・価格・トッピングを反映する。商品名は「もちもちいちごクレープ」で確定
 - **共有用ファイル**: 更新後は `./share/build.sh` で `share/product-jutoku/` とzipを作り直す
 - **アンケート**: 設問は `survey/questions.js`、`gas/Code.gs`、`firestore.rules` を更新する。Firebaseのルールは `firebase deploy --only firestore:rules` で反映する
-- **こんにゃく液計算**: `calc/calc.js` の `SERVING_BATTER_G`（90g）、`LIQUID_RATIO`（5%）、`POWDER_G` / `WATER_G`（8g / 200g）を変更する。商品ページからはリンクせず、`/calc/` の直リンクで使用する
+- **こんにゃく液計算**: `calc/calc.js` の `SERVING_BATTER_G`（90g）、`LIQUID_RATIO`（5%）、`POWDER_G` / `WATER_G`（8g / 120g）を変更する。商品ページからはリンクせず、`/calc/` の直リンクで使用する
 - **SNS**: アカウントが決まったら「今後の予定」にリンクを追加する
 - **OGP**: 公開URLが決まったら `og:url` と `og:image` を追加する（現在は画像なし）
 
