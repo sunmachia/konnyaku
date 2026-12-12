@@ -67,9 +67,11 @@
           <div class="login-form-wrap">
             <p class="kicker">ADMIN LOGIN</p>
             <h2 id="login-title">管理画面にログイン</h2>
-            <p class="login-help">関係者に共有されたパスワードを入力してください。</p>
+            <p class="login-help">管理者として登録したメールアドレスとパスワードを入力してください。</p>
 
             <form id="login-form" novalidate>
+              <label class="admin-label" for="admin-email">メールアドレス</label>
+              <input class="admin-input" id="admin-email" name="email" type="email" autocomplete="username" spellcheck="false" required>
               <label class="admin-label" for="admin-password">パスワード</label>
               <div class="password-field">
                 <input id="admin-password" name="password" type="password" autocomplete="current-password" spellcheck="false" required>
@@ -81,7 +83,7 @@
 
             <div class="setup-note" id="setup-note" hidden>
               <strong>はじめての設定</strong>
-              <p><code>gas/Code.gs</code> をデプロイし、<code>survey/config.js</code> の <code>gasEndpoint</code> にウェブアプリのURLを設定してください。</p>
+              <p><code>survey/config.js</code> の <code>firebase</code> に、Firebase Webアプリの設定値を入れてください。手順は <code>FIREBASE_SETUP.md</code> にまとめています。</p>
             </div>
 
             <button class="demo-button" type="button" id="demo-button" hidden>サンプルデータで画面を確認 <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></button>
@@ -108,6 +110,7 @@
             <button class="toolbar-button" type="button" id="refresh-button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>更新</button>
             <button class="toolbar-button" type="button" id="csv-button"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>CSV</button>
             <button class="toolbar-button" type="button" id="print-button"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg>印刷</button>
+            <button class="toolbar-button toolbar-button--danger" type="button" id="delete-all-button" hidden>全件削除</button>
           </div>
         </div>
 
@@ -119,7 +122,7 @@
             <button type="button" data-range="30" aria-pressed="false">30日</button>
           </div>
           <div class="refresh-controls">
-            <label class="auto-refresh"><input type="checkbox" id="auto-refresh" checked> 30秒ごとに自動更新</label>
+            <label class="auto-refresh"><input type="checkbox" id="auto-refresh" checked> リアルタイム更新</label>
             <span class="last-updated" id="last-updated" aria-live="polite">最終更新 —</span>
           </div>
         </div>
@@ -145,7 +148,7 @@
     <div class="wrap">
       <div class="footer-row">
         <a class="brand" href="../../"><img class="brand-stamp" src="../../assets/project-emblem.png" alt="" aria-hidden="true"><span class="brand-copy"><span class="brand-name">群馬こんにゃくプロジェクト</span><span class="brand-sub">樹徳高等学校 2SS1班</span></span></a>
-        <nav class="footer-nav" aria-label="フッターナビゲーション"><a href="../../">プロジェクト</a><a href="../../product/">クレープ紹介</a><a href="../">アンケート</a><a href="#top">ページ上部へ ↑</a></nav>
+        <nav class="footer-nav" aria-label="フッターナビゲーション"><a href="../../">プロジェクト</a><a href="../../product/">クレープ紹介</a><a href="../">アンケート</a><a href="../../privacy/">プライバシーポリシー</a><a href="#top">ページ上部へ ↑</a></nav>
       </div>
       <p class="survey-footer-note">この画面はアンケートの管理者専用です。集計結果や自由記述を、許可なく外部へ共有しないでください。</p>
       <div class="footer-note"><span>© 2026 樹徳高等学校 2SS1班</span><span>アンケート管理</span></div>
@@ -154,8 +157,12 @@
 
   <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
   <script src="../config.js"></script>
   <script src="../questions.js"></script>
+  <script src="../firebase.js" defer></script>
   <script src="admin.js" defer></script>
 </body>
 </html>

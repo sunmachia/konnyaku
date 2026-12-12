@@ -7,6 +7,11 @@
   var form = document.getElementById('survey-form');
   if (!form || !questions.length) return;
 
+  var firebaseClient = window.KONNYAKU_FIREBASE || null;
+  var useFirestore = Boolean(firebaseClient && firebaseClient.isConfigured());
+  var repeatLockMs = Math.max(0, Number(config.repeatLockHours) || 0) * 60 * 60 * 1000;
+  var repeatStorageKey = 'konnyaku-survey-last-success';
+
   var profileQuestions = questions.filter(function (question) {
     return question.group === 'profile';
   });
@@ -37,6 +42,7 @@
     confirmStatus: document.getElementById('confirm-status'),
     successView: document.getElementById('success-view'),
     restartButton: document.getElementById('restart-button'),
+    repeatNote: document.getElementById('repeat-note'),
     submitFrame: document.getElementById('survey-target')
   };
 
@@ -54,9 +60,11 @@
   bindEvents();
   updateProgress();
 
-  if (!getEndpoint()) {
+  if (!useFirestore && !getEndpoint()) {
     elements.previewNote.hidden = false;
   }
+
+  updateRepeatNote();
 
   function getEndpoint() {
     return String(config.gasEndpoint || '').trim();
@@ -155,6 +163,13 @@
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
+      var repeatRemaining = getRepeatRemainingMs();
+      if (repeatRemaining) {
+        updateRepeatNote();
+        elements.sendStatus.textContent = 'このブラウザからの回答は送信済みです。'
+          + formatRemaining(repeatRemaining) + '後にもう一度お試しください。';
+        return;
+      }
       if (!validateAnswers()) return;
       showConfirm();
     });
@@ -332,8 +347,16 @@
 
   function sendAnswers() {
     if (sending) return;
-    if (!getEndpoint()) {
+    if (!useFirestore && !getEndpoint()) {
       elements.confirmStatus.textContent = '送信先が未設定です。管理者に連絡してください。';
+      return;
+    }
+
+    var repeatRemaining = getRepeatRemainingMs();
+    if (repeatRemaining) {
+      updateRepeatNote();
+      elements.confirmStatus.textContent = 'このブラウザからの回答は送信済みです。'
+        + formatRemaining(repeatRemaining) + '後にもう一度お試しください。';
       return;
     }
 
@@ -348,16 +371,18 @@
     questions.forEach(function (question) {
       payload[question.id] = answers[question.id];
     });
-    payload.comment = elements.comment.value.trim();
-    payload.surveyVersion = String(config.surveyVersion || '2026-12-09');
-    payload.pageUrl = window.location.href;
+    payload.comment = elements.comment.value.trim().slice(0, 300);
+    payload.surveyVersion = String(config.surveyVersion || '2026-12-12').slice(0, 32);
+    payload.pageUrl = String(window.location.href).slice(0, 500);
     payload.requestId = requestId;
     payload.website = '';
 
     setSending(true);
     elements.confirmStatus.textContent = '送信しています…';
 
-    postToGas(payload).then(function () {
+    var send = useFirestore ? saveToFirestore(payload) : postToGas(payload);
+    send.then(function () {
+      rememberSuccess();
       showSuccess();
     }).catch(function (error) {
       elements.confirmStatus.textContent = error && error.message
@@ -376,6 +401,125 @@
     elements.confirmSend.innerHTML = isSending
       ? '送信中…'
       : idleSendHtml;
+  }
+
+  function saveToFirestore(payload) {
+    return new Promise(function (resolve, reject) {
+      var db;
+      try {
+        db = firebaseClient.db();
+      } catch (error) {
+        reject(new Error('送信の準備ができていません。ページを再読み込みしてください。'));
+        return;
+      }
+
+      // 画面に見えない項目が埋まっていたら、成功したように見せて保存しない
+      if (String(payload.website || '') !== '') {
+        resolve();
+        return;
+      }
+
+      var answers = {};
+      questions.forEach(function (question) {
+        answers[question.id] = payload[question.id] || '';
+      });
+
+      var data = {
+        answers: answers,
+        comment: payload.comment,
+        surveyVersion: payload.surveyVersion,
+        pageUrl: payload.pageUrl,
+        requestId: payload.requestId,
+        createdAt: firebaseClient.serverTimestamp()
+      };
+
+      var finished = false;
+      var timer = window.setTimeout(function () {
+        if (finished) return;
+        finished = true;
+        reject(new Error('送信に時間がかかっています。通信環境を確認して、もう一度お試しください。'));
+      }, 20000);
+
+      // ドキュメントIDにrequestIdを使うことで、再送しても同じ回答が増えない
+      db.collection('responses').doc(payload.requestId).set(data).then(function () {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(timer);
+        resolve();
+      }).catch(function (error) {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(timer);
+        reject(new Error(firestoreErrorMessage(error)));
+      });
+    });
+  }
+
+  function firestoreErrorMessage(error) {
+    var code = error && error.code ? String(error.code) : '';
+    if (code === 'permission-denied') {
+      return '送信が許可されませんでした。時間をおいて、もう一度お試しください。';
+    }
+    if (code === 'unavailable' || code === 'deadline-exceeded') {
+      return '通信が不安定で送信できませんでした。通信環境を確認して、もう一度お試しください。';
+    }
+    if (code === 'resource-exhausted') {
+      return '現在、回答を受け付けられません。時間をおいて、もう一度お試しください。';
+    }
+    return '送信できませんでした。通信環境を確認して、もう一度お試しください。';
+  }
+
+  function rememberSuccess() {
+    if (!repeatLockMs) return;
+    try {
+      window.localStorage.setItem(repeatStorageKey, String(Date.now()));
+    } catch (error) {
+      // ブラウザの保存が使えなくても送信自体は完了している
+    }
+  }
+
+  function getRepeatRemainingMs() {
+    if (!repeatLockMs) return 0;
+    try {
+      var last = Number(window.localStorage.getItem(repeatStorageKey)) || 0;
+      if (!last) return 0;
+      var remaining = last + repeatLockMs - Date.now();
+      return remaining > 0 ? remaining : 0;
+    } catch (error) {
+      return 0;
+    }
+  }
+
+  function updateRepeatNote() {
+    if (!elements.repeatNote) return;
+    var remaining = getRepeatRemainingMs();
+    if (!remaining) {
+      elements.repeatNote.hidden = true;
+      elements.repeatNote.textContent = '';
+      elements.restartButton.disabled = false;
+      elements.restartButton.textContent = 'もう一度回答する';
+      elements.submitButton.disabled = false;
+      return;
+    }
+
+    elements.repeatNote.hidden = false;
+    elements.submitButton.disabled = true;
+    elements.repeatNote.textContent = 'このブラウザからは、前回の回答から'
+      + Math.ceil(repeatLockMs / 3600000) + '時間、再回答できません。'
+      + formatRemaining(remaining) + '後にもう一度お試しください。';
+    elements.restartButton.disabled = true;
+    elements.restartButton.textContent = formatRemaining(remaining) + '後に再回答できます';
+  }
+
+  function formatRemaining(ms) {
+    var minutes = Math.max(1, Math.ceil(ms / 60000));
+    if (minutes < 60) return minutes + '分';
+    var hours = Math.floor(minutes / 60);
+    var rest = minutes % 60;
+    if (hours < 24) return rest ? hours + '時間' + rest + '分' : hours + '時間';
+    var days = Math.floor(hours / 24);
+    var restHours = hours % 24;
+    return restHours ? days + '日' + restHours + '時間' : days + '日';
   }
 
   function postToGas(payload) {
@@ -452,6 +596,7 @@
     elements.progressTrack.setAttribute('aria-valuenow', String(total));
     document.title = 'ありがとうございました｜クレープの感想アンケート';
     requestId = createRequestId();
+    updateRepeatNote();
     elements.successView.focus({ preventScroll: true });
     scrollToTarget(elements.successView);
     window.setTimeout(function () { elements.successView.focus({ preventScroll: true }); }, 320);
@@ -471,6 +616,7 @@
       if (error) error.hidden = true;
     });
     requestId = createRequestId();
+    updateRepeatNote();
     updateProgress();
     document.title = originalTitle;
     scrollToTarget(document.getElementById('form-start'));
