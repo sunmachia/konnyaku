@@ -45,9 +45,10 @@ python3 -m http.server 8000 --directory .
 - `assets/product-crepe.webp` — 旧商品イメージ（アンケートページで使用。WebP、PNGフォールバックあり）
 - `assets/strawberry-illustration.webp` — 苺のイラスト（WebP、PNGフォールバックあり）
 - `assets/crepe-illustration.svg` — プロジェクト紹介ページのクレープイラスト
-- `assets/photos/` — 商品・仕込み・店舗・開発メンバー4人の写真（WebP＋JPEGフォールバック、撮影時の向きを補正済み）
-- `assets/videos/route-1.mp4` — 樹徳高校から店舗方面への道案内動画（前半、960×540に圧縮・音声なし）
-- `assets/videos/route-1-poster.jpg` — 道案内動画のポスター画像
+- `assets/logos/` — 樹徳高等学校とヤツドキクレープのロゴ（商品ページのコラボ帯で使用）
+- `assets/photos/` — 商品・仕込み・店舗・通常メニュー・開発メンバー4人の写真（WebP＋JPEGフォールバック、撮影時の向きを補正済み）
+- `assets/videos/route.mp4` — 樹徳高校から店舗までの道案内動画（960×540に圧縮・音声あり）
+- `assets/videos/route-poster.jpg` — 道案内動画のポスター画像
 - `share/product-jutoku/` — 学校サイト用の商品ページ一式（`share/build.sh` で生成。商品ページと必要画像だけを含む。容量が大きいためGit管理外）
 - `share/build.sh` — 学校用フォルダとzipを作り直すスクリプト
 - `go/index.html` — ポスターQRの飛び先（学校ページ公開まではRenderの商品ページへ転送）
@@ -96,8 +97,8 @@ QRコード → /survey/ で回答
 
 ## メモ
 
-- 商品ページの商品写真・仕込み写真・店舗写真は、提供された写真をトリミングし、WebP＋JPEGで書き出しています。元データは容量が大きいため `source-media/`（Git管理外）に置いています。
-- 道案内動画は `IMG_0256.MOV` の前半部分を960×540に圧縮し、音声を外したものです。`IMG_0257.MOV` はファイル末尾の `moov` が欠けており、現状では再生できません。再撮影・再共有されたら `assets/videos/route-2.mp4` として追加し、`product/index.html` のダイアログに2本目を追加してください。
+- 商品ページの商品写真・仕込み写真・店舗写真・通常メニューは、提供された写真をトリミングし、WebP＋JPEGで書き出しています。元データは容量が大きいため `source-media/`（Git管理外）に置いています。
+- 道案内動画は、完成版 `From Jutoku High School to Yatsudoki Crepes.mp4` を960×540に圧縮した `assets/videos/route.mp4` を使用しています。樹徳高校から店舗までを一本にまとめ、音声も含めています。以前の前半・後半動画（`IMG_0256.MOV`、`IMG_0257.MOV`）は削除しました。
 - 商品ページを学校サーバーへ移すときは、`./share/build.sh` で作った `share/product-jutoku/` をそのまま使えます。zipは `share/product-jutoku.zip` です。
 - 店舗スタッフ向けのこんにゃく液計算は `calc/` です。商品ページやアンケートからはリンクせず、`/calc/` の直リンクで使用します。`robots.txt` と `noindex` で検索対象外にしています。
 - スクロール演出はOSの「視差効果を減らす」設定が有効な場合、自動的に停止します。

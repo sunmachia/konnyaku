@@ -13,7 +13,7 @@ project_url="${PROJECT_URL:-$render_base/}"
 survey_url="${SURVEY_URL:-$render_base/survey/}"
 
 rm -rf "$out" "$zip_path"
-mkdir -p "$out/assets/photos" "$out/assets/videos"
+mkdir -p "$out/assets/photos" "$out/assets/videos" "$out/assets/logos"
 
 cp "$root/product/index.html" "$out/index.html"
 cp "$root/share/README-for-teacher.txt" "$out/README.txt"
@@ -23,18 +23,23 @@ for file in brand.css brand.js product.css product.js \
   cp "$root/assets/$file" "$out/assets/$file"
 done
 
+for file in jutoku-logo.png yatsudoki-logo.png; do
+  cp "$root/assets/logos/$file" "$out/assets/logos/$file"
+done
+
 for file in \
   crepe-hero.jpg crepe-hero.webp \
   crepe-product.jpg crepe-product.webp \
   crepe-making.jpg crepe-making.webp \
   shop-exterior.jpg shop-exterior.webp \
   shop-exterior-2.jpg shop-exterior-2.webp \
+  shop-menu.jpg shop-menu.webp \
   team-crepe.jpg team-crepe.webp; do
   cp "$root/assets/photos/$file" "$out/assets/photos/$file"
 done
 
-cp "$root/assets/videos/route-1.mp4" "$out/assets/videos/route-1.mp4"
-cp "$root/assets/videos/route-1-poster.jpg" "$out/assets/videos/route-1-poster.jpg"
+cp "$root/assets/videos/route.mp4" "$out/assets/videos/route.mp4"
+cp "$root/assets/videos/route-poster.jpg" "$out/assets/videos/route-poster.jpg"
 
 # 学校サイトの /high/product-jutoku/ に置けるよう、リンクと相対パスを調整する。
 python3 - "$out/index.html" "$project_url" "$survey_url" <<'PY'

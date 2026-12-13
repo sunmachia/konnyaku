@@ -38,8 +38,8 @@ https://www.jutoku.ed.jp/high/product-jutoku/
 ```
 
 - `share/README.md` に、アップロード方法と更新方法をまとめています
-- 含まれるもの：商品ページ（`index.html`）、商品・店舗・4人の写真、道案内動画、CSS・JavaScript、先生向けREADME
-- 含めないもの：探究紹介ページ、アンケート、管理画面、GAS、旧樹徳デザインページ、学校ロゴ、撮影元データ
+- 含まれるもの：商品ページ（`index.html`）、商品・店舗・通常メニュー・4人の写真、樹徳高校とヤツドキクレープのロゴ、道案内動画、CSS・JavaScript、先生向けREADME
+- 含めないもの：探究紹介ページ、アンケート、管理画面、GAS、旧樹徳デザインページ、撮影元データ
 - 学校用のページでは、プロジェクト紹介とアンケートのリンクをRenderの絶対URLに差し替えています
 - ブランドリンクはページ上部（`#top`）へ戻します
 
@@ -52,21 +52,16 @@ https://www.jutoku.ed.jp/high/product-jutoku/
 - 価格700円（同じトッピングの通常メニューは750円）
 - トッピング：こんにゃく粉入りクレープ生地、生クリーム、苺、チョコソース
 - ヤツドキクレープの紹介、住所・営業時間・電話番号
+- お店で販売している通常メニューの写真
 - Instagram、Googleマップ、埋め込み地図へのリンク
-- 樹徳高校から店舗方面への道案内動画（前半）
+- 樹徳高校から店舗までの道案内動画（一本に統合）
+- ヒーローと商品紹介の間に、樹徳高校ロゴ × ヤツドキクレープロゴのコラボ帯
 - アンケートへの導線
 - デスクトップでのページ単位スクロール（画面が小さい場合と「視差効果を減らす」設定では通常スクロール）
 
 商品名は「もちもちいちごクレープ」、販売期間は2026年12月13日(日)〜2027年1月31日(日)に確定しています。
 
 店舗情報は桐生市公式ページを参照しています。営業時間・定休日は変更されることがあるため、来店前に最新情報をご確認ください。
-
-### 今後追加するもの
-
-- ヒーローと商品紹介の間に入れる「樹徳高校ロゴ × ヤツドキクレープロゴ」の帯
-  - ロゴの使用許可待ちのため、まだ実装していません
-- 店舗紹介に、お店で販売している通常メニューの写真
-  - 素材が届いてから追加します
 
 ## 4人の写真について
 
@@ -79,10 +74,12 @@ https://www.jutoku.ed.jp/high/product-jutoku/
 
 ## 道案内動画について
 
-- `assets/videos/route-1.mp4` は、`IMG_0256.MOV` の前半（樹徳高校から桐生市街方面、信号待ちまで）を960×540に圧縮し、音声を外したものです
-- `IMG_0257.MOV` はファイル末尾の `moov` が欠けており、現状では再生できません。再共有されたら `assets/videos/route-2.mp4` として追加し、商品ページのダイアログに2本目を追加してください
-- 音声トラックは含めていません（ページ側も `muted` 指定）
+- `assets/videos/route.mp4` は、完成版の `From Jutoku High School to Yatsudoki Crepes.mp4`（1920×1080、約85秒）を960×540に圧縮したものです
+- 樹徳高校からヤツドキクレープまでの道のりを、一本にまとめています
+- 音声トラックを含めています
 - 動画は `preload="none"` で掲載しているため、再生ボタンを押すまで本体は読み込まれません
+- 元データは `source-media/videos/From Jutoku High School to Yatsudoki Crepes.mp4`（Git管理外）に保管しています
+- 以前の前半・後半動画（`IMG_0256.MOV`、`IMG_0257.MOV`、`route-1.mp4`）は削除しました
 
 ## ポスターQRの飛び先
 
@@ -101,8 +98,9 @@ https://konnyaku-ss.onrender.com/go/
 - `product/index.html` — 商品ページ（Render・学校用の元ファイル）
 - `assets/product.css` — 商品ページ専用のスタイル（4人の紹介、写真・動画ダイアログを含む）
 - `assets/product.js` — ヘッダー演出、セクション連動ナビ、道案内動画ダイアログ
-- `assets/photos/` — 商品・仕込み・店舗・4人の写真（WebP＋JPEG）
-- `assets/videos/route-1.mp4`、`route-1-poster.jpg` — 道案内動画（前半）とポスター
+- `assets/photos/` — 商品・仕込み・店舗・通常メニュー・4人の写真（WebP＋JPEG）
+- `assets/logos/jutoku-logo.png`、`assets/logos/yatsudoki-logo.png` — コラボ帯で使用するロゴ（背景を透過したPNG）
+- `assets/videos/route.mp4`、`route-poster.jpg` — 樹徳高校から店舗までの道案内動画とポスター
 - `assets/brand.css`、`assets/brand.js` — 共通スタイルと表示演出
 - `assets/project-emblem.png` — サイトロゴ・アイコン
 - `assets/strawberry-illustration.webp`、`assets/strawberry-illustration.png` — 苺のイラスト（WebP＋フォールバック）
