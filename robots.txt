@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /survey/admin/
 Disallow: /calc/
+
+Sitemap: https://konnyaku-ss.onrender.com/sitemap.xml

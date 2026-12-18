@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://konnyaku-ss.onrender.com/</loc>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://konnyaku-ss.onrender.com/product/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <image:image>
+      <image:loc>https://konnyaku-ss.onrender.com/assets/photos/crepe-hero.jpg</image:loc>
+      <image:title>もちもちいちごクレープ</image:title>
+      <image:caption>こんにゃく粉入りのクレープ生地に、生クリーム・苺・チョコソースを合わせた「もちもちいちごクレープ」。</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://konnyaku-ss.onrender.com/assets/photos/crepe-product.jpg</image:loc>
+      <image:title>もちもちいちごクレープ 商品写真</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://konnyaku-ss.onrender.com/assets/photos/crepe-making.jpg</image:loc>
+      <image:title>仕込みの様子</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://konnyaku-ss.onrender.com/assets/photos/shop-exterior.jpg</image:loc>
+      <image:title>ヤツドキクレープ 店舗外観</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://konnyaku-ss.onrender.com/assets/photos/shop-menu.jpg</image:loc>
+      <image:title>ヤツドキクレープ 通常メニュー</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://konnyaku-ss.onrender.com/survey/</loc>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://konnyaku-ss.onrender.com/privacy/</loc>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+</urlset>

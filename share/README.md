@@ -8,7 +8,7 @@
 https://www.jutoku.ed.jp/high/product-jutoku/
 ```
 
-フォルダ名はこのURLに合わせています。中身は樹徳高校のヘッダー・フッターを付けていない、通常デザインの商品ページです。
+フォルダ名はこのURLに合わせています。中身は学校のヘッダー・フッターを付けていない、通常デザインの商品ページです。
 
 ## 共有するもの
 
@@ -20,7 +20,8 @@ https://www.jutoku.ed.jp/high/product-jutoku/
 ## 含まれるもの
 
 - `index.html` — 商品ページ（通常デザイン）
-- `assets/` — デザイン、商品・店舗・通常メニュー写真、4人の写真、コラボ帯のロゴ、道案内動画
+- `assets/` — デザイン、商品・店舗・通常メニュー写真、コラボ帯のエンブレムとロゴ、道案内動画、OGP画像、favicon
+- `sitemap.xml` — 学校ページ用のサイトマップ（画像情報つき）
 - `README.txt` — 先生向けの説明
 
 ## 含めないもの
@@ -28,12 +29,12 @@ https://www.jutoku.ed.jp/high/product-jutoku/
 - `index.html`（リポジトリ直下） — 探究紹介ページ（Renderで公開）
 - `survey/` — アンケート・管理画面（Renderで公開）
 - `gas/` — アンケートのGoogle Apps Script
-- `product-jutoku/`（旧） — 樹徳高校のヘッダー・フッター付きページ
+- `product-jutoku/`（旧） — 学校のヘッダー・フッター付きページ
 - `assets/jutoku/`、`assets/jutoku-chrome.*` — 学校サイトのヘッダー・フッター素材
 - `go/` — ポスターQRの転送ページ
 - `source-media/` — 撮影した元データ（容量が大きいためGit管理外）
 
-学校用の `index.html` では、プロジェクト紹介とアンケートのリンクをRenderの絶対URLに差し替えています。
+学校用の `index.html` では、プロジェクト紹介とアンケートのリンクをRenderの絶対URLに差し替えています。canonical・OGP・商品構造化データ・パンくずのページURLも学校URLへ差し替えています。学校URLは `SCHOOL_URL` で上書きできます（既定: `https://www.jutoku.ed.jp/high/product-jutoku/`）。
 
 ## 作り直すとき
 
@@ -59,6 +60,6 @@ https://www.jutoku.ed.jp/high/product-jutoku/
 
 ## 注意
 
-- ポスターQRの `/go/` は、学校ページを公開するまではRenderの商品ページへ転送します。公開後に `go/index.html` を学校URLへ切り替えて再デプロイしてください。
+- ポスターQRの `/go/` は、現在Renderの商品ページへ転送しています。学校ページを再公開する場合は `go/index.html` の転送先を確認してください。
 - 道案内動画は完成版を一本にまとめた `assets/videos/route.mp4` を使用しています。音声が流れるため、再生時はご注意ください。
 - 商品名は「もちもちいちごクレープ」、販売期間は12月13日(日)〜1月31日(日)に確定しています。

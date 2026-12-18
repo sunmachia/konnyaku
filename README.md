@@ -1,4 +1,4 @@
-# こんにゃくで、群馬をおいしく。 | 樹徳高等学校 2SS1班
+# こんにゃくで、群馬をおいしく。 | 群馬こんにゃくプロジェクト
 
 群馬の名産こんにゃくを使って農家の方を間接的に支援し、群馬を盛り上げる探究プロジェクトのサイトです。
 
@@ -45,13 +45,15 @@ python3 -m http.server 8000 --directory .
 - `assets/product-crepe.webp` — 旧商品イメージ（アンケートページで使用。WebP、PNGフォールバックあり）
 - `assets/strawberry-illustration.webp` — 苺のイラスト（WebP、PNGフォールバックあり）
 - `assets/crepe-illustration.svg` — プロジェクト紹介ページのクレープイラスト
-- `assets/logos/` — 樹徳高等学校とヤツドキクレープのロゴ（商品ページのコラボ帯で使用）
-- `assets/photos/` — 商品・仕込み・店舗・通常メニュー・開発メンバー4人の写真（WebP＋JPEGフォールバック、撮影時の向きを補正済み）
-- `assets/videos/route.mp4` — 樹徳高校から店舗までの道案内動画（960×540に圧縮・音声あり）
+- `assets/logos/` — ヤツドキクレープのロゴ（商品ページのコラボ帯で使用）
+- `assets/ogp/` — SNS・検索向けのOGP画像（1200×630、プロジェクト・商品・アンケート）
+- `sitemap.xml` — Renderサイトのサイトマップ（画像情報つき）
+- `assets/photos/` — 商品・仕込み・店舗・通常メニューの写真（WebP＋JPEGフォールバック、撮影時の向きを補正済み）
+- `assets/videos/route.mp4` — 店舗までの道案内動画（960×540に圧縮・音声あり）
 - `assets/videos/route-poster.jpg` — 道案内動画のポスター画像
 - `share/product-jutoku/` — 学校サイト用の商品ページ一式（`share/build.sh` で生成。商品ページと必要画像だけを含む。容量が大きいためGit管理外）
 - `share/build.sh` — 学校用フォルダとzipを作り直すスクリプト
-- `go/index.html` — ポスターQRの飛び先（学校ページ公開まではRenderの商品ページへ転送）
+- `go/index.html` — ポスターQRの飛び先（現在はRenderの商品ページへ転送）
 - `404.html` — ページが見つからないときの案内
 - `robots.txt` — 検索エンジン向け設定（管理画面は除外）
 
@@ -93,12 +95,28 @@ QRコード → /survey/ で回答
 - **アンケート**: 設問は `survey/questions.js`、`gas/Code.gs`、`firestore.rules` を更新する。Firebaseのルールは `firebase deploy --only firestore:rules` で反映する
 - **こんにゃく液計算**: `calc/calc.js` の `SERVING_BATTER_G`（90g）、`LIQUID_RATIO`（5%）、`POWDER_G` / `WATER_G`（8g / 120g）を変更する。商品ページからはリンクせず、`/calc/` の直リンクで使用する
 - **SNS**: アカウントが決まったら「今後の予定」にリンクを追加する
-- **OGP**: 公開URLが決まったら `og:url` と `og:image` を追加する（現在は画像なし）
+- **OGP・SEO**: `index.html`・`product/index.html`・`survey/index.html`・`privacy/index.html` にOGP・canonical・構造化データを設定済み。OGP画像を差し替えるときは `assets/ogp/` のJPG（1200×630）を更新する。学校用ページでは `./share/build.sh` が canonical・OGP・商品構造化データ・パンくずを学校URLへ差し替える
+
+## 検索・SNSでの見え方
+
+Google検索結果の画像・サイトリンク（下に並ぶページ内リンク）・説明文は、Googleが自動で決めるため、こちらから直接指定できません。一方で、画像やページ構成をGoogleに伝える情報はこちらで用意できます。
+
+- **OGP・Twitter Card**: SNSでURLを共有したときに画像つきで表示されるよう、ページごとに1200×630のOGP画像を設定している
+- **robots meta**: `max-image-preview:large` を指定し、Googleが大きな画像プレビューを使えるようにしている
+- **構造化データ（JSON-LD）**:
+  - トップ: `WebSite`・`Organization`（サイト名の認識を助ける）
+  - 商品ページ: `Product`・`Offer`（価格・販売期間・販売店）・`BreadcrumbList`
+  - アンケート: `WebPage`
+- **パンくず・ページ内リンク**: 商品ページにセクション区切りのナビゲーション、スマホ用の固定ページ内リンク（商品・お店・アンケート）を追加
+- **サイトマップ**: Renderは `/sitemap.xml`（画像情報つき）。`robots.txt` から参照している。学校用ページは `share/build.sh` が `sitemap.xml` を生成する
+
+学校サイトのページ（`https://www.jutoku.ed.jp/high/product-jutoku/`）については、学校サイト全体のトップページ・`sitemap.xml`・`robots.txt` はこちらの管理外です。学校の検索担当者がGoogle Search Consoleを使える場合は、学校用の `sitemap.xml` を登録すると発見されやすくなります。
 
 ## メモ
 
 - 商品ページの商品写真・仕込み写真・店舗写真・通常メニューは、提供された写真をトリミングし、WebP＋JPEGで書き出しています。元データは容量が大きいため `source-media/`（Git管理外）に置いています。
-- 道案内動画は、完成版 `From Jutoku High School to Yatsudoki Crepes.mp4` を960×540に圧縮した `assets/videos/route.mp4` を使用しています。樹徳高校から店舗までを一本にまとめ、音声も含めています。以前の前半・後半動画（`IMG_0256.MOV`、`IMG_0257.MOV`）は削除しました。
+- 店舗までの道案内動画は、完成版動画を960×540に圧縮した `assets/videos/route.mp4` を使用しています。一本にまとめ、音声も含めています。以前の前半・後半動画（`IMG_0256.MOV`、`IMG_0257.MOV`）は削除しました。
+- チームの顔写真は公開サイトおよびGitHubから削除し、元データのみ `source-media/photos/team-crepe.JPG`（Git管理外）に保管しています。
 - 商品ページを学校サーバーへ移すときは、`./share/build.sh` で作った `share/product-jutoku/` をそのまま使えます。zipは `share/product-jutoku.zip` です。
 - 店舗スタッフ向けのこんにゃく液計算は `calc/` です。商品ページやアンケートからはリンクせず、`/calc/` の直リンクで使用します。`robots.txt` と `noindex` で検索対象外にしています。
 - スクロール演出はOSの「視差効果を減らす」設定が有効な場合、自動的に停止します。

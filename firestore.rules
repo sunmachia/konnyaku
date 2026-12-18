@@ -10,8 +10,8 @@ service cloud.firestore {
       return request.auth != null
         && (
           request.auth.uid == 'Oaggrh3lt1Mxs1PM1OThTOT4Esl2'
-          // 2人目を追加するときは、下の行の先頭の // を消してUIDを入れる
-          // || request.auth.uid == '2人目のUID'
+          || request.auth.uid == 'TLASBRWa53djh08x9ktp3BXbQ7c2'
+          || request.auth.uid == 'RucIb8w2MmRvy9Z9OOHVaZ5h9wt1'
           || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         );
     }
