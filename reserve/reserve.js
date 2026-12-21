@@ -1081,11 +1081,77 @@
           elements.confirmStatus.textContent = '申し訳ありません。この時間枠は満席になりました。入力に戻って別の枠を選んでください。';
           loadAvailability({ silent: true });
         } else {
-          elements.confirmStatus.textContent = firestoreErrorMessage(error);
+          var message = firestoreErrorMessage(error);
+          elements.confirmStatus.textContent = message;
+          var code = error && error.code ? String(error.code) : '';
+          if (isDebugEnabled() && code.indexOf('permission-denied') !== -1) {
+            elements.confirmStatus.textContent = message + '［調査中…］';
+            buildDebugReport(error, pending).then(function (detail) {
+              elements.confirmStatus.textContent = message + detail;
+            });
+          }
         }
       });
     }).finally(function () {
       setSending(false);
+    });
+  }
+
+  function isDebugEnabled() {
+    try {
+      return new URLSearchParams(window.location.search).get('debug') === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ?debug=1 のときだけ、権限エラーの調査に必要な最小限の情報を画面に添える。
+  function buildDebugReport(error, pending) {
+    var user = state.user || {};
+    var projectId = (config.firebase && config.firebase.projectId) ? String(config.firebase.projectId) : '';
+    var pieces = [
+      'project=' + projectId,
+      'uid=' + (user.uid || ''),
+      'emailVerified=' + (user.emailVerified === true ? 'true' : String(user.emailVerified)),
+      'code=' + (error && error.code ? String(error.code) : ''),
+      'message=' + (error && error.message ? String(error.message).replace(/\s+/g, ' ') : '')
+    ];
+    var tasks = [];
+    try {
+      var auth = firebaseClient && firebaseClient.auth ? firebaseClient.auth() : null;
+      if (auth && auth.currentUser) {
+        tasks.push(auth.currentUser.getIdTokenResult().then(function (result) {
+          var claims = (result && result.claims) || {};
+          return 'token_email=' + String(claims.email || '')
+            + ' token_email_verified=' + String(claims.email_verified)
+            + ' sign_in_provider=' + String(claims.firebase && claims.firebase.sign_in_provider ? claims.firebase.sign_in_provider : '');
+        }).catch(function (tokenError) {
+          return 'token_error=' + String(tokenError && tokenError.code ? tokenError.code : tokenError);
+        }));
+      }
+    } catch (authError) {
+      tasks.push(Promise.resolve('token_error=' + String(authError)));
+    }
+    try {
+      var db = firebaseClient.db();
+      if (user.uid) {
+        tasks.push(db.collection('reserveReservations').where('uid', '==', user.uid).limit(1).get().then(function (snapshot) {
+          return 'read_reservations=ok(' + snapshot.size + ')';
+        }).catch(function (readError) {
+          return 'read_reservations=denied(' + String(readError && readError.code ? readError.code : readError) + ')';
+        }));
+        var date = pending && pending.date ? pending.date : '';
+        tasks.push(db.collection('reserveUserDays').doc(user.uid + '_' + date).get().then(function (snapshot) {
+          return 'read_userday=ok(exists=' + String(snapshot.exists) + ')';
+        }).catch(function (readError) {
+          return 'read_userday=denied(' + String(readError && readError.code ? readError.code : readError) + ')';
+        }));
+      }
+    } catch (dbError) {
+      tasks.push(Promise.resolve('probe_error=' + String(dbError)));
+    }
+    return Promise.all(tasks).then(function (results) {
+      return '［debug ' + pieces.concat(results).join(' ') + '］';
     });
   }
 
@@ -1213,8 +1279,7 @@
       return 'この日はすでに予約済みです。1人1日1件までです。マイページで控えを確認してください。';
     }
     if (code.indexOf('permission-denied') !== -1) {
-      return '予約を受け付けられませんでした。学校のアカウントでログインしているか確認し、時間をおいてもう一度お試しください。'
-        + debugErrorDetail(error);
+      return '予約を受け付けられませんでした。学校のアカウントでログインしているか確認し、時間をおいてもう一度お試しください。';
     }
     if (code.indexOf('unavailable') !== -1 || code.indexOf('deadline-exceeded') !== -1) {
       return '通信が不安定で予約を送信できませんでした。通信環境を確認して、もう一度お試しください。';
@@ -1223,25 +1288,6 @@
       return 'ほかの予約と重なりました。もう一度お試しください。';
     }
     return '予約を送信できませんでした。通信環境を確認して、もう一度お試しください。';
-  }
-
-  // ?debug=1 のときだけ、権限エラーの調査に必要な最小限の情報を画面に添える。
-  function debugErrorDetail(error) {
-    var debug = false;
-    try {
-      debug = new URLSearchParams(window.location.search).get('debug') === '1';
-    } catch (e) {
-      debug = false;
-    }
-    if (!debug) return '';
-    var user = state.user || {};
-    var projectId = (config.firebase && config.firebase.projectId) ? String(config.firebase.projectId) : '';
-    return '［debug project=' + projectId
-      + ' uid=' + (user.uid || '')
-      + ' emailVerified=' + (user.emailVerified === true ? 'true' : String(user.emailVerified))
-      + ' code=' + (error && error.code ? String(error.code) : '')
-      + ' message=' + (error && error.message ? String(error.message).replace(/\s+/g, ' ') : '')
-      + '］';
   }
 
   function showSuccess(pending) {
