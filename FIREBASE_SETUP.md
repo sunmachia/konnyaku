@@ -105,6 +105,7 @@ firebase deploy --only firestore:rules
 - 回答の読み取り・削除は `admins/{UID}` に登録された管理者だけ。
 - 回答の項目名・型・選択肢・文字数はルールで検証する。
 - `admins` はクライアントから書き換えられない。
+- クレープ事前予約用に `reserveReservations`（予約者情報・管理者のみ読み取り）と `reserveSlots`（空き数カウンター・公開読み取り）のルールも含みます。予約作成と枠カウンター更新は同一トランザクションであることを検証します。販売日・時間枠・定員を変えたときは `reserve/config.js` とルールの値をそろえてください。
 
 ## 6. 公開ドメインを Authentication に追加する
 

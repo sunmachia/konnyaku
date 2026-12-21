@@ -83,5 +83,191 @@ service cloud.firestore {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow list, create, update, delete: if false;
     }
+
+    // ------------------------------------------------------------------
+    // クレープ事前予約
+    // 販売日・時間枠・定員・最大数量は reserve/config.js と同じ値にそろえる。
+    // ------------------------------------------------------------------
+
+    function reserveSlotPath(date, slot) {
+      return /databases/$(database)/documents/reserveSlots/$(date + '_' + slot);
+    }
+
+    // 販売日の前日23:59（日本時間）まで。UTCでは販売日の前日15:00。
+    // 2027-01-18〜22の各販売日に合わせて締切を判定する。
+    function beforeReservationDeadline(date) {
+      return (date == '2027-01-18' && request.time < timestamp.date(2027, 1, 17) + duration.value(15, 'h'))
+        || (date == '2027-01-19' && request.time < timestamp.date(2027, 1, 18) + duration.value(15, 'h'))
+        || (date == '2027-01-20' && request.time < timestamp.date(2027, 1, 19) + duration.value(15, 'h'))
+        || (date == '2027-01-21' && request.time < timestamp.date(2027, 1, 20) + duration.value(15, 'h'))
+        || (date == '2027-01-22' && request.time < timestamp.date(2027, 1, 21) + duration.value(15, 'h'));
+    }
+
+    function validReservationPayload(data) {
+      return data.keys().hasOnly([
+          'date',
+          'slot',
+          'quantity',
+          'name',
+          'pickupCode',
+          'status',
+          'pageUrl',
+          'createdAt'
+        ])
+        && data.keys().hasAll([
+          'date',
+          'slot',
+          'quantity',
+          'name',
+          'pickupCode',
+          'status',
+          'pageUrl',
+          'createdAt'
+        ])
+        && data.date in [
+          '2027-01-18',
+          '2027-01-19',
+          '2027-01-20',
+          '2027-01-21',
+          '2027-01-22'
+        ]
+        && data.slot in ['13:00', '13:05', '13:10', '13:15', '13:20']
+        && beforeReservationDeadline(data.date)
+        && data.quantity is int
+        && data.quantity >= 1
+        && data.quantity <= 4
+        && data.name is string
+        && data.name.size() <= 20
+        && data.pickupCode is string
+        && data.pickupCode.matches('^[A-Z0-9]{8}$')
+        && data.status == 'reserved'
+        && data.pageUrl is string
+        && data.pageUrl.size() <= 500
+        && data.createdAt == request.time;
+    }
+
+    // 予約ドキュメントの作成と、同じトランザクション内の枠カウンター更新が
+    // 食い違っていないかを確認する。
+    function reservationFitsSlot(date, slot, quantity) {
+      let path = reserveSlotPath(date, slot);
+      return existsAfter(path)
+        && getAfter(path).data.date == date
+        && getAfter(path).data.slot == slot
+        && getAfter(path).data.capacity == 4
+        && getAfter(path).data.reserved == (exists(path) ? get(path).data.reserved : 0) + quantity
+        && getAfter(path).data.reserved <= getAfter(path).data.capacity
+        && getAfter(path).data.lastReservationId is string
+        && getAfter(path).data.lastReservationId.size() >= 20
+        && getAfter(path).data.lastReservationId.size() <= 80
+        && getAfter(path).data.updatedAt == request.time
+        && getAfter(path).data.keys().hasOnly([
+          'date',
+          'slot',
+          'capacity',
+          'reserved',
+          'lastReservationId',
+          'updatedAt'
+        ]);
+    }
+
+    function validSlotShape(slotId, data) {
+      return data.keys().hasOnly([
+          'date',
+          'slot',
+          'capacity',
+          'reserved',
+          'lastReservationId',
+          'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'date',
+          'slot',
+          'capacity',
+          'reserved',
+          'lastReservationId',
+          'updatedAt'
+        ])
+        && data.date in [
+          '2027-01-18',
+          '2027-01-19',
+          '2027-01-20',
+          '2027-01-21',
+          '2027-01-22'
+        ]
+        && data.slot in ['13:00', '13:05', '13:10', '13:15', '13:20']
+        && (data.date + '_' + data.slot) == slotId
+        && data.capacity == 4
+        && data.reserved is int
+        && data.reserved >= 0
+        && data.reserved <= data.capacity
+        && data.lastReservationId is string
+        && data.lastReservationId.size() >= 20
+        && data.lastReservationId.size() <= 80
+        && data.updatedAt == request.time;
+    }
+
+    // 枠カウンターの更新が、同じトランザクションで新しく作られた予約と
+    // 一致しているかを確認する。単独でカウンターだけ増やすことはできない。
+    function slotMatchesNewReservation(slotData, oldReserved) {
+      let resPath = /databases/$(database)/documents/reserveReservations/$(slotData.lastReservationId);
+      return existsAfter(resPath)
+        && getAfter(resPath).data.date == slotData.date
+        && getAfter(resPath).data.slot == slotData.slot
+        && getAfter(resPath).data.status == 'reserved'
+        && getAfter(resPath).data.createdAt == request.time
+        && getAfter(resPath).data.quantity is int
+        && slotData.reserved == oldReserved + getAfter(resPath).data.quantity
+        && slotData.reserved <= slotData.capacity;
+    }
+
+    match /reserveReservations/{reservationId} {
+      // 予約者は未ログインのまま、新規予約だけ作成できる。
+      allow create: if validReservationPayload(request.resource.data)
+        && reservationFitsSlot(
+          request.resource.data.date,
+          request.resource.data.slot,
+          request.resource.data.quantity
+        )
+        && getAfter(reserveSlotPath(
+          request.resource.data.date,
+          request.resource.data.slot
+        )).data.lastReservationId == reservationId;
+      // 状態変更は管理者だけ。変更できる項目は status のみ。
+      // 予約中→受取済み／キャンセル、受取済み→予約中（取り消し）だけ許可する。
+      // キャンセル済みは枠を戻しているため、ここでは元に戻せない。
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && (
+          (resource.data.status == 'reserved' && request.resource.data.status in ['picked_up', 'cancelled'])
+          || (resource.data.status == 'picked_up' && request.resource.data.status == 'reserved')
+        );
+      allow read, delete: if isAdmin();
+    }
+
+    match /reserveSlots/{slotId} {
+      // 空き状況の確認用に、予約者情報を含まないカウンターだけ公開する。
+      allow read: if true;
+      allow create: if validSlotShape(slotId, request.resource.data)
+        && request.resource.data.reserved > 0
+        && slotMatchesNewReservation(request.resource.data, 0);
+      allow update: if validSlotShape(slotId, request.resource.data)
+        && (
+          // 予約追加：新しい予約IDと残数が一致すること
+          (
+            request.resource.data.lastReservationId != resource.data.lastReservationId
+            && request.resource.data.reserved > resource.data.reserved
+            && slotMatchesNewReservation(request.resource.data, resource.data.reserved)
+          )
+          // 管理者によるキャンセル：残数だけ戻せる（枠の基本情報は変えない）
+          || (
+            isAdmin()
+            && request.resource.data.date == resource.data.date
+            && request.resource.data.slot == resource.data.slot
+            && request.resource.data.capacity == resource.data.capacity
+            && request.resource.data.lastReservationId == resource.data.lastReservationId
+          )
+        );
+      allow delete: if false;
+    }
   }
 }

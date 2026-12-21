@@ -30,6 +30,17 @@ python3 -m http.server 8000 --directory .
 - `survey/survey.js` — 回答画面の描画・入力チェック・確認・Firestoreへの送信
 - `survey/admin/index.html` — 管理者向けの回答レポート（ログイン・グラフ・自由記述・CSV・回答一覧）
 - `survey/admin/admin.js` — 管理画面の認証、Firestoreの購読、グラフ描画、期間フィルター、削除
+- `reserve/index.html` — e-konnyaku クレープ事前予約フォーム（直リンク用・現在はnoindex）
+- `reserve/config.js` — 予約の販売日・受取時間枠・定員・Firebase設定
+- `reserve/firebase.js` — 予約ページ用のFirebase初期化
+- `reserve/reserve.js` — 空き状況の取得、入力チェック、確認、Firestoreへの予約送信、この端末の予約控え保存
+- `reserve/mypage/index.html` — e-konnyaku マイページ（この端末の予約控え・キャンセル連絡文コピー・直リンク用・noindex）
+- `reserve/mypage/mypage.js` — 予約控えの表示・コピー・削除（ログイン不要・端末内保存）
+- `reserve/admin/index.html` — e-konnyaku 予約管理画面（ログイン・日別集計・一覧・受取済み・キャンセル・CSV）
+- `reserve/admin/admin.js` — 予約管理の認証、Firestoreの購読、集計、操作
+- `assets/reserve.css` — 予約ページ専用のデザイン（1画面1ステップ・読み込み／画面切り替え時の回転ローダー・チケット風カード）
+- `assets/reserve-mypage.css` — マイページ専用のデザイン
+- `assets/reserve-admin.css` — 予約管理画面専用のデザイン
 - `firestore.rules` — Firestoreのセキュリティルール
 - `firebase.json` — Firestoreルールをデプロイするための設定
 - `FIREBASE_SETUP.md` — Firebaseプロジェクトの作成から公開までの手順
@@ -82,6 +93,29 @@ QRコード → /survey/ で回答
 4. `admins/{UID}` に管理者2人のUIDを登録する
 5. `/survey/` からテスト回答を送信し、Firestoreと `/survey/admin/` で確認する
 
+### 予約の仕組み（e-konnyaku・仮データ）
+
+`e-konnyaku` は、群馬こんにゃくプロジェクトの探究活動の一環として運営するクレープ事前予約サービスの名前です。公開予約ページは `/reserve/`、予約控えのマイページは `/reserve/mypage/`、管理画面は `/reserve/admin/` です。
+
+```text
+QR・直リンク → /reserve/ で「受取日 → 受取時間 → 数量・名前 → 確認」を1画面ずつ切り替えて入力
+             → 確認画面で予約を確定
+             → ブラウザからFirestoreへトランザクションで予約作成＋枠の残数更新
+             → 予約完了画面で予約番号を表示し、この端末のマイページへ控えを保存
+             → /reserve/mypage/ で控えの確認・キャンセル連絡文のコピー
+             → /reserve/admin/ で予約一覧・受取済み・キャンセル・CSVを確認
+```
+
+- 現在の仮データ：販売日は2027年1月18日(月)〜22日(金)の平日5日間、受取枠は13:00〜13:20の5分ごと（5枠）、1枠4個、1回の予約で4個まで、締切は各販売日の前日23:59です。匿名の予約のため、4個の上限は1回の予約ごとに適用されます。
+- 校内販売向けに、お支払いは当日の販売ブースのみで、サイト内では決済しません。受取時間に販売ブースで予約番号をお伝えください。受取場所名・住所・連絡先・連絡文は `reserve/config.js` の `pickupName` / `pickupAddress` / `contactPhone` / `contactNote` で変更できます（空欄なら画面に表示しません）。
+- 予約データは `reserveReservations/{予約ID}`、枠の残数は `reserveSlots/{日付_時間}` に保存します。残数カウンターだけは空き状況表示のため公開し、予約者情報は管理者だけが読めます。
+- 予約作成と枠の残数更新は同一トランザクションで行い、`firestore.rules` で両者の整合と定員・上限を検証します。
+- 管理画面はアンケート管理と同じ管理者アカウント（Firebase Authentication＋`admins/{UID}`）を使います。ログインなしで画面を確認する場合は `/reserve/admin/?demo=1` を開きます。
+- マイページはログイン不要で、予約完了時にブラウザの `localStorage` へ保存した控えだけを表示します。別の端末・ブラウザの控えは表示されず、サーバー上の予約状態とも同期しません。控えの削除は端末内の表示を消すだけで、予約のキャンセルは完了しません。キャンセル・変更は販売担当者へご連絡いただく案内と、予約番号・内容入りの連絡文をコピーする機能を用意しています。保存キーは `reserve/config.js` の `storageKey` です。
+- 予約ページ・マイページ・管理画面は検索結果に出さないよう `noindex,nofollow` にし、通常のナビゲーションやサイトマップには載せていません（直リンク運用）。正式に案内するときに各ページの `robots` を変更してください。
+- 日程・時間枠・定員・最大数量を変えるときは、`reserve/config.js` と `firestore.rules`（`firestore-rules.txt` も同じ内容）の値をそろえてください。`reserve/index.html` の概要や `reserve/reserve.js` の案内文、`privacy/index.html` の予約に関する記載もあわせて見直してください。仮データの案内バナーは `draftNotice` を空文字にすると消えます。
+- 予約を有効にするには、`firebase deploy --only firestore:rules` で予約用のルールもFirebaseへ反映してください。未反映のまま予約すると、送信や管理画面の読み込みが権限エラーになります。
+
 ### 設問を変更するとき
 
 `survey/questions.js`、`gas/Code.gs` の `QUESTIONS`、`firestore.rules` の選択肢リストを同じID・値にしてください。どれか1つだけ変更すると、保存や集計が正しく行えません。既存の回答がある場合は、データを退避してから切り替えてください。
@@ -93,6 +127,7 @@ QRコード → /survey/ で回答
 - **商品情報**: `product/index.html` に、商品名・販売期間・価格・トッピングを反映する。商品名は「もちもちいちごクレープ」で確定
 - **共有用ファイル**: 更新後は `./share/build.sh` で `share/product-jutoku/` とzipを作り直す
 - **アンケート**: 設問は `survey/questions.js`、`gas/Code.gs`、`firestore.rules` を更新する。Firebaseのルールは `firebase deploy --only firestore:rules` で反映する
+- **予約**: 日程・時間枠・定員・最大数量は `reserve/config.js` と `firestore.rules`（`firestore-rules.txt` も同じ内容）をそろえて更新する。Firebaseのルールは `firebase deploy --only firestore:rules` で反映する
 - **こんにゃく液計算**: `calc/calc.js` の `SERVING_BATTER_G`（90g）、`LIQUID_RATIO`（5%）、`POWDER_G` / `WATER_G`（8g / 120g）を変更する。商品ページからはリンクせず、`/calc/` の直リンクで使用する
 - **SNS**: アカウントが決まったら「今後の予定」にリンクを追加する
 - **OGP・SEO**: `index.html`・`product/index.html`・`survey/index.html`・`privacy/index.html` にOGP・canonical・構造化データを設定済み。OGP画像を差し替えるときは `assets/ogp/` のJPG（1200×630）を更新する。学校用ページでは `./share/build.sh` が canonical・OGP・商品構造化データ・パンくずを学校URLへ差し替える
