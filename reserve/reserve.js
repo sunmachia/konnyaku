@@ -1116,6 +1116,17 @@
       'code=' + (error && error.code ? String(error.code) : ''),
       'message=' + (error && error.message ? String(error.message).replace(/\s+/g, ' ') : '')
     ];
+    if (pending) {
+      pieces.push(
+        'date=' + String(pending.date || ''),
+        'slot=' + String(pending.slot || ''),
+        'quantity=' + String(pending.quantity),
+        'nameLen=' + String(String(pending.name || '').length),
+        'pickupCode=' + String(pending.pickupCode || ''),
+        'ridLen=' + String(String(pending.requestId || '').length),
+        'pageUrlLen=' + String(String(window.location.href || '').length)
+      );
+    }
     var tasks = [];
     try {
       var auth = firebaseClient && firebaseClient.auth ? firebaseClient.auth() : null;

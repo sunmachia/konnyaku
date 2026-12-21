@@ -172,20 +172,32 @@ service cloud.firestore {
     // すでに同じ日のドキュメントがあると !exists(path) で弾かれる。
     function userDayMatchesNewReservation(reservationId, data) {
       let path = reserveUserDayPath(request.auth.uid, data.date);
+      let day = getAfter(path);
       return !exists(path)
         && existsAfter(path)
-        && getAfter(path).data.uid == request.auth.uid
-        && getAfter(path).data.date == data.date
-        && getAfter(path).data.reservationId == reservationId
-        && getAfter(path).data.quantity == data.quantity
-        && getAfter(path).data.createdAt == request.time
-        && getAfter(path).data.keys().hasOnly([
+        && day.data.uid == request.auth.uid
+        && day.data.date == data.date
+        && day.data.reservationId == reservationId
+        && day.data.quantity == data.quantity
+        && day.data.createdAt == request.time
+        && day.data.keys().hasOnly([
           'uid',
           'date',
           'reservationId',
           'quantity',
           'createdAt'
         ]);
+    }
+
+    // reserveUserDays の作成が、同じトランザクションの予約と食い違っていないか。
+    function userDayMatchesReservation(data) {
+      let resPath = /databases/$(database)/documents/reserveReservations/$(data.reservationId);
+      let reservation = getAfter(resPath);
+      return existsAfter(resPath)
+        && reservation.data.uid == request.auth.uid
+        && reservation.data.date == data.date
+        && reservation.data.quantity == data.quantity
+        && reservation.data.createdAt == request.time;
     }
 
     function validUserDayShape(userDayId, data) {
@@ -224,19 +236,20 @@ service cloud.firestore {
 
     // 予約ドキュメントの作成と、同じトランザクション内の枠カウンター更新が
     // 食い違っていないかを確認する。
-    function reservationFitsSlot(date, slot, quantity) {
-      let path = reserveSlotPath(date, slot);
+    // ルールのドキュメント参照回数には上限があるため、getAfter/existsAfter は
+    // 最小限にまとめる（古い reserved 数との差分は reserveSlots 側のルールで検証する）。
+    function reservationFitsSlot(reservationId, data) {
+      let path = reserveSlotPath(data.date, data.slot);
+      let slot = getAfter(path);
       return existsAfter(path)
-        && getAfter(path).data.date == date
-        && getAfter(path).data.slot == slot
-        && getAfter(path).data.capacity == 4
-        && getAfter(path).data.reserved == (exists(path) ? get(path).data.reserved : 0) + quantity
-        && getAfter(path).data.reserved <= getAfter(path).data.capacity
-        && getAfter(path).data.lastReservationId is string
-        && getAfter(path).data.lastReservationId.size() >= 20
-        && getAfter(path).data.lastReservationId.size() <= 80
-        && getAfter(path).data.updatedAt == request.time
-        && getAfter(path).data.keys().hasOnly([
+        && slot.data.date == data.date
+        && slot.data.slot == data.slot
+        && slot.data.capacity == 4
+        && slot.data.reserved >= data.quantity
+        && slot.data.reserved <= slot.data.capacity
+        && slot.data.lastReservationId == reservationId
+        && slot.data.updatedAt == request.time
+        && slot.data.keys().hasOnly([
           'date',
           'slot',
           'capacity',
@@ -286,13 +299,14 @@ service cloud.firestore {
     // 一致しているかを確認する。単独でカウンターだけ増やすことはできない。
     function slotMatchesNewReservation(slotData, oldReserved) {
       let resPath = /databases/$(database)/documents/reserveReservations/$(slotData.lastReservationId);
+      let reservation = getAfter(resPath);
       return existsAfter(resPath)
-        && getAfter(resPath).data.date == slotData.date
-        && getAfter(resPath).data.slot == slotData.slot
-        && getAfter(resPath).data.status == 'reserved'
-        && getAfter(resPath).data.createdAt == request.time
-        && getAfter(resPath).data.quantity is int
-        && slotData.reserved == oldReserved + getAfter(resPath).data.quantity
+        && reservation.data.date == slotData.date
+        && reservation.data.slot == slotData.slot
+        && reservation.data.status == 'reserved'
+        && reservation.data.createdAt == request.time
+        && reservation.data.quantity is int
+        && slotData.reserved == oldReserved + reservation.data.quantity
         && slotData.reserved <= slotData.capacity;
     }
 
@@ -301,15 +315,7 @@ service cloud.firestore {
       // 予約作成・枠カウンター更新・1日1件の記録は同じトランザクションで行う。
       allow create: if isSchoolAccount()
         && validReservationPayload(request.resource.data)
-        && reservationFitsSlot(
-          request.resource.data.date,
-          request.resource.data.slot,
-          request.resource.data.quantity
-        )
-        && getAfter(reserveSlotPath(
-          request.resource.data.date,
-          request.resource.data.slot
-        )).data.lastReservationId == reservationId
+        && reservationFitsSlot(reservationId, request.resource.data)
         && userDayMatchesNewReservation(reservationId, request.resource.data);
       // 状態変更は管理者だけ。変更できる項目は status のみ。
       // 予約中→受取済み／キャンセル、受取済み→予約中（取り消し）だけ許可する。
@@ -330,11 +336,7 @@ service cloud.firestore {
       // 予約1件と同じトランザクションで、uid×日付ごとに1件だけ作成できる。
       allow create: if isSchoolAccount()
         && validUserDayShape(userDayId, request.resource.data)
-        && existsAfter(/databases/$(database)/documents/reserveReservations/$(request.resource.data.reservationId))
-        && getAfter(/databases/$(database)/documents/reserveReservations/$(request.resource.data.reservationId)).data.uid == request.auth.uid
-        && getAfter(/databases/$(database)/documents/reserveReservations/$(request.resource.data.reservationId)).data.date == request.resource.data.date
-        && getAfter(/databases/$(database)/documents/reserveReservations/$(request.resource.data.reservationId)).data.quantity == request.resource.data.quantity
-        && getAfter(/databases/$(database)/documents/reserveReservations/$(request.resource.data.reservationId)).data.createdAt == request.time;
+        && userDayMatchesReservation(request.resource.data);
       // 予約前の確認で未作成ドキュメントを読むため、存在しない場合も許可する。
       allow read: if isAdmin()
         || (isSchoolAccount() && (resource == null || resource.data.uid == request.auth.uid));
