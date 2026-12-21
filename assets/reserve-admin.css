@@ -1,0 +1,227 @@
+/* クレープ事前予約 管理画面 */
+
+.reserve-admin-page .top-strip-brand {
+  color: #fff;
+  font-family: var(--font-en);
+  font-size: 12px;
+  font-style: italic;
+  letter-spacing: .08em;
+}
+
+.reserve-admin-page .admin-main { padding-top: clamp(26px, 3.6vw, 42px); }
+
+.admin-select {
+  height: 36px;
+  padding: 5px 28px 5px 10px;
+  border: 1px solid #d4e3e8;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.admin-select:focus { outline: none; border-color: var(--sky-300); box-shadow: 0 0 0 3px rgba(47, 127, 155, .1); }
+
+.segmented--scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.segmented--scroll button { white-space: nowrap; }
+
+/* Capacity matrix */
+.slot-matrix-wrap { margin-top: 13px; overflow-x: auto; }
+.slot-matrix-table {
+  width: 100%;
+  min-width: 610px;
+  border-collapse: collapse;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+.slot-matrix-table th,
+.slot-matrix-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  white-space: nowrap;
+}
+.slot-matrix-table thead th {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.slot-matrix-table th:first-child,
+.slot-matrix-table td:first-child { text-align: left; }
+.slot-matrix-table tbody th { color: var(--ink); font-weight: 700; font-size: 11px; }
+.slot-matrix-table tbody th small { display: block; margin-top: 1px; color: var(--muted); font-size: 8.5px; font-weight: 600; }
+.slot-matrix-table tfoot th,
+.slot-matrix-table tfoot td { border-top: 1px solid var(--line); border-bottom: 0; color: var(--ink-soft); font-weight: 700; background: #f8fbfc; }
+.slot-matrix-table .slot-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  min-width: 44px;
+  justify-content: center;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: var(--sky-50);
+  color: var(--ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.slot-matrix-table .slot-count small { color: var(--muted); font-size: 8.5px; font-weight: 600; }
+.slot-matrix-table .slot-cell.is-full .slot-count { background: var(--berry-soft); color: var(--berry-dark); }
+.slot-matrix-table .slot-cell.is-empty .slot-count { background: #f1f5f6; color: #6d838d; }
+.slot-matrix-table .slot-cell small { display: block; margin-top: 2px; color: var(--muted); font-size: 8px; }
+.slot-matrix-table .slot-cell.is-full small { color: var(--berry-dark); }
+
+.reserve-admin-note {
+  margin: 11px 0 0;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.7;
+}
+
+/* Orders */
+.order-board { margin-top: 14px; }
+.reserve-admin-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 15px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 253, 249, .78);
+}
+.reserve-admin-status-filter { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 9.5px; font-weight: 700; }
+
+.order-list { margin-top: 10px; border-top: 1px solid var(--line); }
+.order-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.order-main {
+  min-width: 0;
+  flex: 1 1 360px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 14px;
+}
+.order-code { flex: none; min-width: 108px; }
+.order-code span { display: block; color: var(--muted); font-size: 8px; font-weight: 700; letter-spacing: .1em; line-height: 1.5; }
+.order-code strong {
+  display: block;
+  color: var(--ink);
+  font-family: "DM Serif Display", ui-monospace, monospace;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: .08em;
+  line-height: 1.3;
+}
+.order-info { min-width: 0; flex: 1 1 190px; }
+.order-when { margin: 0; color: var(--ink); font-size: 12px; font-weight: 700; line-height: 1.55; }
+.order-when span { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--sun-soft, #fbf3d8); color: #83651f; font-size: 10px; }
+.order-meta { margin: 3px 0 0; color: var(--muted); font-size: 9.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.order-overdue {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--berry-soft);
+  color: var(--berry-dark);
+  font-size: 8.5px;
+  font-weight: 700;
+}
+.order-status {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  line-height: 1.6;
+}
+.order-status.is-reserved { background: var(--sky-100); color: #25657c; }
+.order-status.is-picked_up { background: var(--leaf-soft); color: #3c5e43; }
+.order-status.is-cancelled { background: #f1f3f4; color: #77878f; }
+.order-item.is-cancelled .order-when,
+.order-item.is-cancelled .order-code strong { color: #7e8d94; text-decoration: line-through; }
+
+.order-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.order-action {
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid #c9dde4;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: border-color .16s ease, background-color .16s ease, color .16s ease;
+}
+.order-action:hover { border-color: var(--leaf); background: var(--leaf-soft); color: #3c5e43; }
+.order-action--cancel { border-color: #ecc9ce; color: var(--berry-dark); }
+.order-action--cancel:hover { border-color: var(--berry); background: var(--berry-soft); color: var(--berry-dark); }
+.order-action--undo { border-color: #d6e1e4; color: var(--muted); }
+.order-action--undo:hover { border-color: var(--sky-300); background: var(--sky-50); color: #25657c; }
+.order-action:disabled { cursor: wait; opacity: .5; }
+
+.orders-filter-empty {
+  margin: 0;
+  padding: 24px 12px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+  .reserve-admin-controls { align-items: flex-start; }
+  .segmented--scroll { width: 100%; }
+  .reserve-admin-status-filter { margin-left: auto; }
+}
+
+@media (max-width: 760px) {
+  .order-item { align-items: flex-start; flex-direction: column; gap: 9px; }
+  .order-main { flex-basis: auto; align-items: flex-start; }
+  .order-status { margin-top: 2px; }
+  .order-actions { width: 100%; }
+  .order-action { flex: 1; min-height: 38px; }
+}
+
+@media (max-width: 430px) {
+  .order-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; width: 100%; }
+  .order-code { grid-column: 1; }
+  .order-status { grid-column: 2; grid-row: 1; justify-self: end; }
+  .order-info { grid-column: 1 / -1; }
+  .reserve-admin-status-filter { width: 100%; justify-content: space-between; }
+  .reserve-admin-status-filter .admin-select { flex: 1; }
+  .order-action { flex: 1 1 auto; }
+}
+
+@media print {
+  .reserve-admin-page .admin-main { padding: 0; }
+  .order-board { margin-top: 12px; }
+  .reserve-admin-controls,
+  .reserve-admin-note,
+  .order-actions { display: none !important; }
+  .slot-matrix-wrap { overflow: visible; }
+  .slot-matrix-table { min-width: 0; }
+  .order-item { break-inside: avoid; }
+  .order-list { border-top: 1px solid #999; }
+}

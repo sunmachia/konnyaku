@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="e-konnyaku クレープ事前予約の管理者向けページです。">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#eaf7fb">
+  <meta name="color-scheme" content="light">
+  <meta name="format-detection" content="telephone=no">
+  <title>予約管理｜e-konnyaku</title>
+  <link rel="icon" href="../../assets/favicon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" sizes="180x180">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../../assets/brand.css">
+  <link rel="stylesheet" href="../../assets/survey.css">
+  <link rel="stylesheet" href="../../assets/survey-admin.css">
+  <link rel="stylesheet" href="../../assets/reserve-admin.css">
+</head>
+<body class="survey-page admin-page reserve-admin-page" id="top">
+  <a class="skip-link" href="#main">管理画面へスキップ</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4L20 15"/><path d="M20 20v-5h-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 20h16"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 16h10v4H7z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h11"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></symbol>
+  </svg>
+
+  <div class="top-strip">
+    <div class="wrap top-strip-inner">
+      <span class="top-strip-brand" data-service-name>e-konnyaku</span>
+      <span class="top-strip-note">RESERVATION ADMIN · 管理者専用</span>
+    </div>
+  </div>
+
+  <header class="site-header survey-header admin-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./" aria-label="e-konnyaku 予約管理のトップへ">
+        <img class="brand-stamp" src="../../assets/project-emblem.png" alt="" aria-hidden="true">
+        <span class="brand-copy"><span class="brand-name" data-service-name>e-konnyaku</span><span class="brand-sub">予約管理 · by 群馬こんにゃくプロジェクト</span></span>
+      </a>
+      <nav class="nav-links survey-nav" aria-label="管理画面ナビゲーション">
+        <a href="../">予約画面へ <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+        <button class="button button--outline button--small admin-logout" type="button" id="logout-button" hidden>ログアウト <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="login-shell" id="login-view" aria-labelledby="login-title">
+      <div class="admin-wrap">
+        <div class="login-card">
+          <div class="login-visual">
+            <p class="login-kicker">e-konnyaku / RESERVATION ADMIN</p>
+            <h1>予約を、<br>ひと目で。</h1>
+            <p><span data-service-name>e-konnyaku</span> のクレープ事前予約を管理する画面です。受取日・時間帯ごとの予約数、注文数、お名前、受取状況をまとめて確認できます。予約データは管理者だけが見られます。</p>
+            <div class="login-chart" aria-hidden="true">
+              <span style="--h: 40%"></span><span style="--h: 62%"></span><span style="--h: 48%"></span><span style="--h: 76%"></span><span style="--h: 55%"></span><span style="--h: 84%"></span><span style="--h: 66%"></span>
+            </div>
+            <p class="login-visual-note">クレープ事前予約 · 受取枠 5 × 5日</p>
+          </div>
+
+          <div class="login-form-wrap">
+            <p class="kicker">ADMIN LOGIN</p>
+            <h2 id="login-title">管理画面にログイン</h2>
+            <p class="login-help"><span data-service-name>e-konnyaku</span> の予約管理は、アンケート管理と同じ管理者として登録したメールアドレスとパスワードでログインします。</p>
+
+            <form id="login-form" novalidate>
+              <label class="admin-label" for="login-email">メールアドレス</label>
+              <input class="admin-input" id="login-email" name="email" type="email" autocomplete="username" spellcheck="false" required>
+              <label class="admin-label" for="login-password">パスワード</label>
+              <div class="password-field">
+                <input id="login-password" name="password" type="password" autocomplete="current-password" spellcheck="false" required>
+                <button class="password-toggle" type="button" id="toggle-password" aria-label="パスワードを表示" aria-pressed="false">表示</button>
+              </div>
+              <button class="button button--berry login-submit" type="submit" id="login-button">ログイン <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+              <p class="login-error" id="login-error" role="alert"></p>
+            </form>
+
+            <div class="setup-note" id="setup-note" hidden>
+              <strong>はじめての設定</strong>
+              <p><code>reserve/config.js</code> の <code>firebase</code> に、Firebase Webアプリの設定値を入れてください。手順は <code>FIREBASE_SETUP.md</code> にまとめています。</p>
+            </div>
+
+            <button class="demo-button" type="button" id="demo-button" hidden>サンプルデータで画面を確認 <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></button>
+            <p class="login-foot">パスワードが分からない場合は、プロジェクトの管理者に確認してください。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-main" id="dashboard-view" aria-labelledby="dashboard-title" hidden>
+      <div class="admin-wrap">
+        <div class="demo-banner" id="demo-banner" hidden>
+          <span><strong>サンプルデータを表示しています。</strong>実際の予約は含まれていません。</span>
+          <button type="button" id="demo-exit">サンプルを終了</button>
+        </div>
+
+        <div class="admin-toolbar">
+          <div>
+            <p class="kicker">RESERVATIONS</p>
+            <h1 id="dashboard-title">予約管理</h1>
+            <p class="admin-sub" id="dashboard-summary">予約を読み込んでいます…</p>
+          </div>
+          <div class="toolbar-actions">
+            <button class="toolbar-button" type="button" id="refresh-button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>更新</button>
+            <button class="toolbar-button" type="button" id="csv-button"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>CSV</button>
+            <button class="toolbar-button" type="button" id="print-button"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg>印刷</button>
+          </div>
+        </div>
+
+        <p class="report-error" id="dashboard-error" role="alert" hidden></p>
+
+        <div class="summary-grid" id="summary-grid"></div>
+
+        <div class="report-grid">
+          <section class="chart-card chart-card--wide" aria-labelledby="slot-matrix-title">
+            <div class="chart-head">
+              <div>
+                <p class="chart-kicker">CAPACITY</p>
+                <h3 id="slot-matrix-title">日別・時間帯別の予約状況</h3>
+              </div>
+              <span class="last-updated" id="last-updated" aria-live="polite">最終更新 —</span>
+            </div>
+            <div class="slot-matrix-wrap" id="slot-matrix"></div>
+            <p class="reserve-admin-note">表示は「予約済み数 / 定員」。キャンセルした分は空きに戻ります。</p>
+          </section>
+        </div>
+
+        <section class="chart-card order-board" aria-labelledby="order-list-title">
+          <div class="chart-head">
+            <div>
+              <p class="chart-kicker">RESERVATIONS</p>
+              <h3 id="order-list-title">予約一覧</h3>
+            </div>
+            <span class="chart-total" id="order-count">0件</span>
+          </div>
+
+          <div class="reserve-admin-controls">
+            <div class="segmented segmented--scroll" id="date-filters" role="group" aria-label="受取日で絞り込み"></div>
+            <div class="reserve-admin-status-filter">
+              <label for="status-filter">状態</label>
+              <select id="status-filter" class="admin-select">
+                <option value="all">すべて</option>
+                <option value="reserved">予約中</option>
+                <option value="picked_up">受取済み</option>
+                <option value="cancelled">キャンセル</option>
+              </select>
+            </div>
+            <label class="auto-refresh"><input type="checkbox" id="auto-refresh" checked> リアルタイム更新</label>
+          </div>
+          <p class="reserve-admin-note">CSVは現在の絞り込み内容で出力します。予約番号・お名前・メールアドレスは管理者だけが確認できます。</p>
+
+          <div class="order-list" id="order-list"></div>
+          <div class="empty-state" id="orders-empty" hidden>
+            <span class="empty-mark" aria-hidden="true">0</span>
+            <h2 id="orders-empty-title">まだ予約がありません。</h2>
+            <p id="orders-empty-text">予約画面を開いてテスト予約を送信すると、ここに予約が表示されます。</p>
+            <a class="button button--berry" href="../">予約画面を開く <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer survey-footer admin-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="../" aria-label="e-konnyaku 予約ページのトップへ"><img class="brand-stamp" src="../../assets/project-emblem.png" alt="" aria-hidden="true"><span class="brand-copy"><span class="brand-name" data-service-name>e-konnyaku</span><span class="brand-sub">by 群馬こんにゃくプロジェクト</span></span></a>
+        <nav class="footer-nav" aria-label="フッターナビゲーション"><a href="../../">プロジェクト</a><a href="../../product/">クレープ紹介</a><a href="../">予約画面</a><a href="../../privacy/">プライバシーポリシー</a><a href="#top">ページ上部へ ↑</a></nav>
+      </div>
+      <p class="survey-footer-note">この画面は e-konnyaku 予約管理の管理者専用です。予約者情報やお名前を、許可なく外部へ共有しないでください。</p>
+      <div class="footer-note"><span>© 2026 <span data-service-name>e-konnyaku</span> / 群馬こんにゃくプロジェクト</span><span>予約管理</span></div>
+    </div>
+  </footer>
+
+  <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
+  <script src="../config.js"></script>
+  <script src="../firebase.js" defer></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>

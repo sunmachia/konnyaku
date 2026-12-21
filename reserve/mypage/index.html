@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="e-konnyaku の予約控えを確認できるマイページです。学校のアカウントでログインすると別の端末でも予約内容を表示でき、この端末に保存した控えも確認できます。">
+  <meta name="theme-color" content="#241c46">
+  <meta name="color-scheme" content="light">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex,nofollow">
+  <title>マイページ｜e-konnyaku</title>
+  <link rel="icon" href="../../assets/favicon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" sizes="180x180">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../../assets/brand.css">
+  <link rel="stylesheet" href="../../assets/survey.css">
+  <link rel="stylesheet" href="../../assets/reserve.css">
+  <link rel="stylesheet" href="../../assets/reserve-mypage.css">
+</head>
+<body class="survey-page reserve-page mypage-page" id="top">
+  <a class="skip-link" href="#mypage-main">マイページ本文へスキップ</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 8h16v3a1.5 1.5 0 0 0 0 3v3H4v-3a1.5 1.5 0 0 0 0-3V8Z"/><path d="M10 8v9" stroke-dasharray="2 3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 4h3l2 5-2 1.5a12 12 0 0 0 4 4L15.5 12l5 2v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 5 6.2 2 2 0 0 1 7 4Z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3v5M16 3v5M4 11h16"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+    <symbol id="i-yen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 7 4 5 4-5M12 12v6M8 13h8M8 16h8"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    </svg>
+
+  <div class="top-strip">
+    <div class="wrap top-strip-inner">
+      <span class="top-strip-brand" data-service-name>e-konnyaku</span>
+      <span class="top-strip-note">by 群馬こんにゃくプロジェクト · MY PAGE</span>
+    </div>
+  </div>
+
+  <header class="site-header survey-header">
+    <div class="wrap header-row">
+      <a class="brand" href="../" aria-label="e-konnyaku 予約ページのトップへ">
+        <img class="brand-stamp" src="../../assets/project-emblem.png" alt="" aria-hidden="true">
+        <span class="brand-copy"><span class="brand-name" data-service-name>e-konnyaku</span><span class="brand-sub">by 群馬こんにゃくプロジェクト</span></span>
+      </a>
+      <nav class="nav-links survey-nav mypage-nav" aria-label="メインナビゲーション">
+        <a class="nav-link-mypage" href="../">予約ページ</a>
+        <a class="button button--berry button--small" href="../#reserve-form">新しく予約する <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="mypage-main">
+    <section class="survey-hero reserve-hero mypage-hero" aria-labelledby="mypage-title">
+      <div class="hero-glow hero-glow--one" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow--two" aria-hidden="true"></div>
+      <div class="wrap survey-hero-inner reserve-hero-inner mypage-hero-inner">
+        <div class="survey-hero-copy reserve-hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>e-konnyaku / MY PAGE</p>
+          <h1 id="mypage-title">予約控えを、<br><span>ひとつの場所に。</span></h1>
+          <p class="survey-lead">学校のアカウントでログインすると、別の端末やブラウザでも予約の控えを確認できます。この端末で予約した控えも合わせて表示し、キャンセルや変更のご連絡に使えるメッセージをコピーできます。</p>
+          <div class="survey-meta" role="group" aria-label="マイページの特徴">
+            <span><i class="meta-mark" aria-hidden="true"></i>学校アカウントで別端末も表示</span>
+            <span><i class="meta-mark" aria-hidden="true"></i>連絡文をコピー</span>
+            <span><i class="meta-mark" aria-hidden="true"></i>予約はオンラインで確定キャンセルしません</span>
+          </div>
+          <p class="survey-hero-note">予約の変更・キャンセルは、このページの控えを確認のうえ、販売担当者へご連絡ください。</p>
+        </div>
+
+        <div class="hero-magic mypage-hero-magic" aria-hidden="true">
+          <svg class="hero-ring-text" viewBox="0 0 400 400">
+            <defs>
+              <path id="mypage-orbit-path" d="M200,200 m-168,0 a168,168 0 1,1 336,0 a168,168 0 1,1 -336,0"></path>
+            </defs>
+            <text>
+              <textPath href="#mypage-orbit-path" startOffset="0%">MY TICKET · e-konnyaku · SWEET RESERVATION · MY TICKET · e-konnyaku · SWEET RESERVATION · </textPath>
+            </text>
+          </svg>
+          <div class="hero-halo"></div>
+          <div class="ingredient-orbit">
+            <span class="orbit-item" style="--angle: 0deg"><span class="orbit-icon"><img src="../../assets/photos/topping-strawberry.jpg" width="320" height="320" alt="" loading="lazy" decoding="async"></span></span>
+            <span class="orbit-item" style="--angle: 120deg"><span class="orbit-icon"><img src="../../assets/photos/topping-cream.jpg" width="320" height="320" alt="" loading="lazy" decoding="async"></span></span>
+            <span class="orbit-item" style="--angle: 240deg"><span class="orbit-icon"><img src="../../assets/photos/topping-chocolate.jpg" width="320" height="320" alt="" loading="lazy" decoding="async"></span></span>
+          </div>
+          <div class="mypage-ticket-art">
+            <svg class="icon"><use href="#i-ticket"></use></svg>
+            <span>MY TICKET</span>
+          </div>
+          <span class="hero-spark hero-spark--1">✦</span>
+          <span class="hero-spark hero-spark--2">✦</span>
+          <span class="hero-spark hero-spark--3">✦</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="mypage-shell" aria-labelledby="saved-title">
+      <div class="wrap mypage-wrap">
+        <div class="mypage-account" id="mypage-account">
+          <div class="account-bar mypage-account-bar" id="account-bar" hidden>
+            <span class="account-state"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>学校アカウントでログイン中</span>
+            <span class="account-email" id="account-email"></span>
+            <button class="account-logout" type="button" id="logout-button">ログアウト</button>
+          </div>
+
+          <section class="mypage-login" id="mypage-login" aria-labelledby="mypage-login-title" hidden>
+            <div class="mypage-login-copy">
+              <p class="kicker">SCHOOL ACCOUNT</p>
+              <h2 id="mypage-login-title">学校のアカウントでログイン</h2>
+              <p>ログインすると、別の端末やブラウザでもこのアカウントの予約控えを表示できます。校外からはログインできません。</p>
+            </div>
+            <form class="mypage-login-form" id="mypage-login-form" novalidate>
+              <label class="field-label" for="mypage-login-email">学校のメールアドレス</label>
+              <div class="email-field">
+                <input class="reserve-input email-input" id="mypage-login-email" name="email" type="text" inputmode="email" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="s1234567" aria-describedby="mypage-login-hint">
+                <span class="email-domain" id="mypage-login-domain" aria-hidden="true">@jutoku.ed.jp</span>
+              </div>
+              <p class="field-hint" id="mypage-login-hint">Chromebookにログインしているアドレスの @ より前の部分です。</p>
+              <p class="question-error" id="mypage-login-error" role="alert" hidden></p>
+              <p class="mypage-login-status" id="mypage-login-status" role="status" aria-live="polite"></p>
+              <button class="button button--berry mypage-login-submit" type="submit" id="mypage-login-submit">ログインリンクを送る</button>
+            </form>
+          </section>
+        </div>
+
+        <div class="mypage-heading">
+          <div>
+            <p class="kicker">YOUR RESERVATIONS</p>
+            <h2 id="saved-title">予約控え</h2>
+          </div>
+          <p class="mypage-count" id="mypage-count">0件の控え</p>
+        </div>
+
+        <p class="mypage-notice" role="note"><span class="notice-dot" aria-hidden="true"></span><span id="mypage-source-note">学校のアカウントでログインすると、別の端末でも予約控えを表示できます。ログインしていない場合は、このブラウザに保存された控えだけを表示します。正式な受付状況は販売担当者が確認します。</span></p>
+
+        <div class="mypage-empty" id="mypage-empty">
+          <span class="mypage-empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-ticket"></use></svg></span>
+          <h2>まだ予約控えがありません</h2>
+          <p>予約が完了すると、学校のアカウントに予約が保存され、この端末にも控えが保存されます。予約番号は予約完了画面にも表示されます。</p>
+          <a class="button button--berry" href="../#reserve-form">予約をはじめる <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        </div>
+
+        <div class="mypage-list" id="mypage-list" hidden></div>
+
+        <section class="mypage-guide" aria-labelledby="cancel-guide-title">
+          <div class="mypage-guide-head">
+            <p class="kicker">CANCEL / CHANGE</p>
+            <h2 id="cancel-guide-title">キャンセル・変更のご連絡</h2>
+            <p>このページは予約控えの確認とご連絡用です。キャンセルを確定するには、販売担当者へのご連絡が必要です。</p>
+          </div>
+          <ol class="mypage-steps">
+            <li>
+              <span class="mypage-step-no">01</span>
+              <div><strong>控えの連絡文をコピー</strong><p>予約カードの「キャンセル連絡文をコピー」を押すと、予約番号・受取日・時間・数量が入った文面がコピーされます。</p></div>
+            </li>
+            <li>
+              <span class="mypage-step-no">02</span>
+              <div><strong>販売担当者へ連絡</strong><p>コピーした文面を、販売担当者へ送るか見せてください。電話番号が設定されている場合は下のボタンから発信できます。</p></div>
+            </li>
+            <li>
+              <span class="mypage-step-no">03</span>
+              <div><strong>キャンセル完了を確認</strong><p>販売担当者が予約をキャンセル処理します。このページの控えは自動では消えないため、必要に応じて削除してください。</p></div>
+            </li>
+          </ol>
+          <div class="mypage-contact">
+            <div>
+              <strong>ご連絡先</strong>
+              <p id="mypage-contact-note">予約の変更・キャンセルは、e-konnyaku の販売担当者までご連絡ください。</p>
+            </div>
+            <a class="button button--gold" id="mypage-phone-link" href="#" hidden><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg><span>電話で連絡する</span></a>
+          </div>
+          <p class="mypage-guide-note">カードの「この端末の控えから削除」は、このブラウザから控えを消す操作です。予約のキャンセルは完了しませんのでご注意ください。予約データの取り扱いは<a href="../../privacy/">プライバシーポリシー</a>をご覧ください。</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer survey-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="../" aria-label="e-konnyaku 予約ページのトップへ"><img class="brand-stamp" src="../../assets/project-emblem.png" alt="" aria-hidden="true"><span class="brand-copy"><span class="brand-name" data-service-name>e-konnyaku</span><span class="brand-sub">by 群馬こんにゃくプロジェクト</span></span></a>
+        <nav class="footer-nav" aria-label="フッターナビゲーション"><a href="../../">プロジェクト</a><a href="../../product/">クレープ紹介</a><a href="../">予約ページ</a><a href="../../survey/">アンケート</a><a href="../../privacy/">プライバシーポリシー</a><a href="#top">ページ上部へ ↑</a></nav>
+      </div>
+      <p class="survey-footer-note">e-konnyaku は、群馬こんにゃくプロジェクトの探究活動の一環として運営するクレープ事前予約サービスです。お支払いは当日の販売ブースで行い、サイト内では金銭のやり取りをしません。</p>
+      <div class="footer-note"><span>© 2026 <span data-service-name>e-konnyaku</span> / 群馬こんにゃくプロジェクト</span><span>ご予約ありがとうございます！</span></div>
+    </div>
+  </footer>
+
+  <div class="mypage-toast" id="mypage-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
+  <script src="../config.js"></script>
+  <script src="../firebase.js" defer></script>
+  <script src="../auth.js" defer></script>
+  <script src="mypage.js" defer></script>
+</body>
+</html>

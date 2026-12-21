@@ -78,6 +78,29 @@ admins/{UID}
 > 公開の新規登録画面は作りませんが、メール／パスワードの仕組み上、API からアカウントを作ること自体は可能です。
 > 回答への権限は `admins/{UID}` の有無だけで決まるため、勝手に作られたアカウントでは何も読めません。
 
+## 4.5 学校アカウントのメールリンクログインを有効にする
+
+e-konnyaku の予約ページ・マイページは、学校のメールアドレス（`@jutoku.ed.jp`）に
+ログイン用リンクを送る「メールリンク（パスワードなし）」方式を使います。
+Google ログインは学校側の管理者ブロックで止まることがあるため使いません。
+
+1. 「構築」→「Authentication」→「Sign-in method」。
+2. 「メール / パスワード」の編集画面を開く。
+3. 同じ画面にある「メールリンク（パスワードなしでログイン）」を有効にする。
+   - 「メール / パスワード」自体は管理画面用に残す。
+4. 「テンプレート」→「メールアドレス認証」のリンク文面は、必要に応じて e-konnyaku 向けに調整する。
+5. 「Settings」→「Authorized domains」に、公開ドメイン（Render）と `localhost` があることを確認する。
+
+> リンクを受け取れるのは `reserve/config.js` の `emailDomain` で指定したドメインだけです。
+> 画面側の入力補助に加えて、`firestore.rules` の `isSchoolAccount()` でも
+> ドメイン一致・メール確認済み（`email_verified`）を検証します。
+> ドメインを変えるときは `reserve/config.js` と `firestore.rules`（`firestore-rules.txt`）を両方更新してください。
+
+> 送信元は Firebase の標準アドレス（例：`noreply@konnyaku-survey.firebaseapp.com`）です。
+> 学校の受信環境によっては迷惑メール扱いになることがあるため、実運用前に学校アカウントへ
+> 実際にメールが届くか、リンクからログインできるかを確認してください。
+> メールが届かない場合は、学校の ICT 担当に Firebase の送信元アドレスの許可を相談してください。
+
 ## 5. セキュリティルールを反映する
 
 このリポジトリの `firestore.rules` を Firebase に反映します。
@@ -105,13 +128,19 @@ firebase deploy --only firestore:rules
 - 回答の読み取り・削除は `admins/{UID}` に登録された管理者だけ。
 - 回答の項目名・型・選択肢・文字数はルールで検証する。
 - `admins` はクライアントから書き換えられない。
-- クレープ事前予約用に `reserveReservations`（予約者情報・管理者のみ読み取り）と `reserveSlots`（空き数カウンター・公開読み取り）のルールも含みます。予約作成と枠カウンター更新は同一トランザクションであることを検証します。販売日・時間枠・定員を変えたときは `reserve/config.js` とルールの値をそろえてください。
+- クレープ事前予約用に、次のルールも含みます。
+  - `reserveReservations`：ログインした学校アカウント（`@jutoku.ed.jp`・メール確認済み）だけが新規作成でき、`uid` と `email` がログイン情報と一致することを検証する。読み取りは管理者と本人だけ。
+  - `reserveUserDays`：`reserveReservations` と同じトランザクションで `reserveUserDays/{uid}_{日付}` を作り、1人1日1件を強制する。管理者がキャンセルしたときだけ削除する。
+  - `reserveSlots`：空き数カウンターのみ公開読み取り。予約作成と同じトランザクションでの更新であることと、管理者キャンセル時の残数戻しを検証する。
+- 販売日・時間枠・定員・許可する学校ドメインを変えたときは、`reserve/config.js` とルールの値をそろえてください。
 
 ## 6. 公開ドメインを Authentication に追加する
 
 1. 「Authentication」→「Settings」→「Authorized domains」。
 2. Render の公開ドメイン（例：`konnyaku.onrender.com`）を追加する。
 3. ローカル確認用に `localhost` が入っていることも確認する。
+4. メールリンクの遷移先として使うため、予約ページを配信するドメインがすべて登録されていることを確認する
+   （未登録だと `auth/unauthorized-continue-uri` や `auth/unauthorized-domain` で失敗します）。
 
 ## 7. 動作確認
 
@@ -124,6 +153,16 @@ firebase deploy --only firestore:rules
 7. 同じブラウザで48時間以内に再回答しようとすると、案内が出て止まることを確認する。
    - 動作確認中に何度も送りたい場合は、`survey/config.js` の `repeatLockHours` を一時的に `0` にする。
 8. ブラウザの開発者ツールで、回答送信が GAS ではなく Firestore へ行っていることを確認する。
+
+### e-konnyaku 予約の動作確認
+
+1. `http://localhost:8000/reserve/` を開き、ログイン画面（STEP 0）で学校のメールアドレスの `@` より前を入力する。
+2. 届いたメールのリンクを開き、予約フォームに進めることを確認する。
+3. 受取日 → 受取時間 → 数量・名前 → 確認の順に進み、名前が必須になっていること、アレルギー案内が表示されることを確認する。
+4. 予約を確定し、完了画面で予約番号が表示されること、Firestore の `reserveReservations` に `uid`・`email` が入ること、`reserveSlots` の `reserved` が増えること、`reserveUserDays/{uid}_{日付}` ができることを確認する。
+5. 同じ日に2件目を予約しようとすると「この日はすでに予約済みです」と表示されることを確認する。
+6. `http://localhost:8000/reserve/mypage/` をログイン状態で開き、自分の予約が表示されることを確認する。別ブラウザ・シークレットウィンドウで同じアカウントにログインしても表示されること、未ログインではこの端末の控えだけが表示されることを確認する。
+7. `http://localhost:8000/reserve/admin/` で予約一覧にメールアドレスが表示され、CSV にもメールアドレス列が入ることを確認する。テスト予約をキャンセルすると枠の残数が戻り、`reserveUserDays` が削除されることを確認する。
 
 ### 無料枠の確認
 
@@ -143,7 +182,7 @@ Spark プランの Firestore は、目安として1日あたり読み取り50,00
 - 管理者を増やすとき：Authentication にユーザー追加 → UID を `admins/{UID}` に追加。`exists()` で認識されない場合は、`firestore.rules` の `isAdmin()` にもUIDを追加して再公開する。
 - 管理者を外すとき：`admins/{UID}` を削除 → Authentication のユーザーを無効化または削除。
 - 回答の全件削除：2027-03-01 以降に管理画面の「全件削除」が表示される。実行前に CSV を保存する。
-- 回答データの自動削除はしない。
+- 回答データの自動削除はしない。クレープ予約のデータとログインに使ったメールアドレスは、販売期間終了後に速やかに削除する（`reserveReservations`・`reserveUserDays` を削除）。
 - App Check（reCAPTCHA v3）は初回未導入。自動投稿が問題になった場合に、無料条件を確認して追加する。
 - プライバシーポリシー（`privacy/index.html`）の保存先・保持期間・問い合わせ先を、公開前に確認する。
 - 個人の学校メールを問い合わせ先にする場合は、掲載の許可を学校に確認する。
@@ -167,6 +206,14 @@ UIDは Authentication → Users の「UID」列でも確認できます。ログ
 ### 管理画面で「セキュリティルールが最新か確認してください」と出る
 
 `admins/{UID}` は存在するのに回答を読めない状態です。Firestore の「ルール」タブで、`firestore-rules.txt` の内容が「公開済み」になっているか確認してください。別のプロジェクトや Realtime Database のルールを編集している可能性もあります。
+
+### 予約ページで「ログインリンクを送れない」または権限エラーになる
+
+1. Authentication →「Sign-in method」で「メール / パスワード」内の「メールリンク」が有効か確認する（`auth/operation-not-allowed`）。
+2. Authentication →「Settings」→「Authorized domains」に、開いているドメインが登録されているか確認する（`auth/unauthorized-continue-uri`）。
+3. 予約・マイページで `permission-denied` になる場合は、Firestore のルールが最新の `firestore.rules` になっているか確認する。
+4. ログインはできるのに予約だけ拒否される場合は、学校のメールアドレスが `@jutoku.ed.jp` で、メール確認済みになっているか確認する。
+5. メールが届かない場合は、迷惑メールフォルダを確認し、学校の ICT 担当に `noreply@konnyaku-survey.firebaseapp.com` からのメール受信可否を相談する。
 
 ### 回答の送信が `permission-denied` になる
 

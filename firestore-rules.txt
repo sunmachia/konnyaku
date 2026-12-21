@@ -89,8 +89,21 @@ service cloud.firestore {
     // 販売日・時間枠・定員・最大数量は reserve/config.js と同じ値にそろえる。
     // ------------------------------------------------------------------
 
+    // 学校のアカウント（@jutoku.ed.jp）でメール確認済みのログインだけを許可する。
+    // reserve/config.js の emailDomain と同じドメインにそろえる。
+    function isSchoolAccount() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('^.+@jutoku\\.ed\\.jp$');
+    }
+
     function reserveSlotPath(date, slot) {
       return /databases/$(database)/documents/reserveSlots/$(date + '_' + slot);
+    }
+
+    function reserveUserDayPath(uid, date) {
+      return /databases/$(database)/documents/reserveUserDays/$(uid + '_' + date);
     }
 
     // 販売日の前日23:59（日本時間）まで。UTCでは販売日の前日15:00。
@@ -111,6 +124,8 @@ service cloud.firestore {
           'name',
           'pickupCode',
           'status',
+          'uid',
+          'email',
           'pageUrl',
           'createdAt'
         ])
@@ -121,6 +136,8 @@ service cloud.firestore {
           'name',
           'pickupCode',
           'status',
+          'uid',
+          'email',
           'pageUrl',
           'createdAt'
         ])
@@ -137,12 +154,71 @@ service cloud.firestore {
         && data.quantity >= 1
         && data.quantity <= 4
         && data.name is string
+        && data.name.size() >= 1
         && data.name.size() <= 20
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.lower() == request.auth.token.email.lower()
         && data.pickupCode is string
         && data.pickupCode.matches('^[A-Z0-9]{8}$')
         && data.status == 'reserved'
         && data.pageUrl is string
         && data.pageUrl.size() <= 500
+        && data.createdAt == request.time;
+    }
+
+    // 1人1日1件の上限。予約と同じトランザクションで reserveUserDays/{uid}_{日付} を作る。
+    // すでに同じ日のドキュメントがあると !exists(path) で弾かれる。
+    function userDayMatchesNewReservation(reservationId, data) {
+      let path = reserveUserDayPath(request.auth.uid, data.date);
+      return !exists(path)
+        && existsAfter(path)
+        && getAfter(path).data.uid == request.auth.uid
+        && getAfter(path).data.date == data.date
+        && getAfter(path).data.reservationId == reservationId
+        && getAfter(path).data.quantity == data.quantity
+        && getAfter(path).data.createdAt == request.time
+        && getAfter(path).data.keys().hasOnly([
+          'uid',
+          'date',
+          'reservationId',
+          'quantity',
+          'createdAt'
+        ]);
+    }
+
+    function validUserDayShape(userDayId, data) {
+      return data.keys().hasOnly([
+          'uid',
+          'date',
+          'reservationId',
+          'quantity',
+          'createdAt'
+        ])
+        && data.keys().hasAll([
+          'uid',
+          'date',
+          'reservationId',
+          'quantity',
+          'createdAt'
+        ])
+        && userDayId == request.auth.uid + '_' + data.date
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.date in [
+          '2027-01-18',
+          '2027-01-19',
+          '2027-01-20',
+          '2027-01-21',
+          '2027-01-22'
+        ]
+        && data.reservationId is string
+        && data.reservationId.size() >= 20
+        && data.reservationId.size() <= 80
+        && data.quantity is int
+        && data.quantity >= 1
+        && data.quantity <= 4
         && data.createdAt == request.time;
     }
 
@@ -221,8 +297,10 @@ service cloud.firestore {
     }
 
     match /reserveReservations/{reservationId} {
-      // 予約者は未ログインのまま、新規予約だけ作成できる。
-      allow create: if validReservationPayload(request.resource.data)
+      // 学校のアカウントでログインした人だけ、1日1件まで新規予約できる。
+      // 予約作成・枠カウンター更新・1日1件の記録は同じトランザクションで行う。
+      allow create: if isSchoolAccount()
+        && validReservationPayload(request.resource.data)
         && reservationFitsSlot(
           request.resource.data.date,
           request.resource.data.slot,
@@ -231,7 +309,8 @@ service cloud.firestore {
         && getAfter(reserveSlotPath(
           request.resource.data.date,
           request.resource.data.slot
-        )).data.lastReservationId == reservationId;
+        )).data.lastReservationId == reservationId
+        && userDayMatchesNewReservation(reservationId, request.resource.data);
       // 状態変更は管理者だけ。変更できる項目は status のみ。
       // 予約中→受取済み／キャンセル、受取済み→予約中（取り消し）だけ許可する。
       // キャンセル済みは枠を戻しているため、ここでは元に戻せない。
@@ -241,7 +320,27 @@ service cloud.firestore {
           (resource.data.status == 'reserved' && request.resource.data.status in ['picked_up', 'cancelled'])
           || (resource.data.status == 'picked_up' && request.resource.data.status == 'reserved')
         );
-      allow read, delete: if isAdmin();
+      // 管理者はすべて、予約者は自分の予約だけ読み取れる（マイページ用）。
+      allow read: if isAdmin()
+        || (isSchoolAccount() && (resource == null || resource.data.uid == request.auth.uid));
+      allow delete: if isAdmin();
+    }
+
+    match /reserveUserDays/{userDayId} {
+      // 予約1件と同じトランザクションで、uid×日付ごとに1件だけ作成できる。
+      allow create: if isSchoolAccount()
+        && validUserDayShape(userDayId, request.resource.data)
+        && existsAfter(/databases/$(database)/documents/reserveReservations/$(request.resource.data.reservationId))
+        && getAfter(/databases/$(database)/documents/reserveReservations/$(request.resource.data.reservationId)).data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/reserveReservations/$(request.resource.data.reservationId)).data.date == request.resource.data.date
+        && getAfter(/databases/$(database)/documents/reserveReservations/$(request.resource.data.reservationId)).data.quantity == request.resource.data.quantity
+        && getAfter(/databases/$(database)/documents/reserveReservations/$(request.resource.data.reservationId)).data.createdAt == request.time;
+      // 予約前の確認で未作成ドキュメントを読むため、存在しない場合も許可する。
+      allow read: if isAdmin()
+        || (isSchoolAccount() && (resource == null || resource.data.uid == request.auth.uid));
+      // 管理者が予約をキャンセルしたときだけ削除でき、同じ日に予約し直せる。
+      allow delete: if isAdmin();
+      allow update: if false;
     }
 
     match /reserveSlots/{slotId} {
