@@ -1195,6 +1195,9 @@
   }
 
   function firestoreErrorMessage(error) {
+    if (window.console && typeof window.console.error === 'function') {
+      window.console.error('[e-konnyaku reserve] reservation failed', error);
+    }
     if (error && error.message === 'not-configured') {
       return '予約の送信先が設定されていません。管理者に連絡してください。';
     }
@@ -1210,7 +1213,8 @@
       return 'この日はすでに予約済みです。1人1日1件までです。マイページで控えを確認してください。';
     }
     if (code.indexOf('permission-denied') !== -1) {
-      return '予約を受け付けられませんでした。学校のアカウントでログインしているか確認し、時間をおいてもう一度お試しください。';
+      return '予約を受け付けられませんでした。学校のアカウントでログインしているか確認し、時間をおいてもう一度お試しください。'
+        + debugErrorDetail(error);
     }
     if (code.indexOf('unavailable') !== -1 || code.indexOf('deadline-exceeded') !== -1) {
       return '通信が不安定で予約を送信できませんでした。通信環境を確認して、もう一度お試しください。';
@@ -1219,6 +1223,25 @@
       return 'ほかの予約と重なりました。もう一度お試しください。';
     }
     return '予約を送信できませんでした。通信環境を確認して、もう一度お試しください。';
+  }
+
+  // ?debug=1 のときだけ、権限エラーの調査に必要な最小限の情報を画面に添える。
+  function debugErrorDetail(error) {
+    var debug = false;
+    try {
+      debug = new URLSearchParams(window.location.search).get('debug') === '1';
+    } catch (e) {
+      debug = false;
+    }
+    if (!debug) return '';
+    var user = state.user || {};
+    var projectId = (config.firebase && config.firebase.projectId) ? String(config.firebase.projectId) : '';
+    return '［debug project=' + projectId
+      + ' uid=' + (user.uid || '')
+      + ' emailVerified=' + (user.emailVerified === true ? 'true' : String(user.emailVerified))
+      + ' code=' + (error && error.code ? String(error.code) : '')
+      + ' message=' + (error && error.message ? String(error.message).replace(/\s+/g, ' ') : '')
+      + '］';
   }
 
   function showSuccess(pending) {

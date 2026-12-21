@@ -88,16 +88,21 @@
 
     getAuth().onAuthStateChanged(function (user) {
       if (user && !isSchoolEmail(user.email)) {
-        // 学校のドメイン以外でログインされた場合は、すぐにログアウトする
+        // 学校のドメイン以外のアカウントは予約ページではログイン扱いにしない。
+        // ここで signOut() を呼ぶと、同じブラウザの別タブで開いている管理画面
+        // （メール＋パスワード）までログアウトしてしまうため呼ばない。
         lastSignOutReason = 'domain';
         currentUser = null;
         ready = true;
         notify();
-        getAuth().signOut().catch(function () {});
         return;
       }
       lastSignOutReason = '';
-      currentUser = user ? { uid: user.uid, email: String(user.email || '') } : null;
+      currentUser = user ? {
+        uid: user.uid,
+        email: String(user.email || ''),
+        emailVerified: Boolean(user.emailVerified)
+      } : null;
       ready = true;
       notify();
     });
